@@ -1716,9 +1716,202 @@
     .text-gold {
       color: var(--gold);
     }
+
+    /* Global Runtime Error Banner (visible on both login & dashboard) */
+    .runtime-error-banner {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: calc(12px + env(safe-area-inset-left, 0px));
+      right: calc(12px + env(safe-area-inset-right, 0px));
+      z-index: 200;
+      max-width: 720px;
+      margin: 0 auto;
+      background-color: #2B1111;
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-sm);
+      color: #FECACA;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      word-break: break-word;
+    }
+
+    .runtime-error-banner .runtime-error-close {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0;
+      background: transparent;
+      border: 1px solid rgba(254, 202, 202, 0.25);
+      border-radius: 8px;
+      color: #FECACA;
+      flex-shrink: 0;
+    }
+
+    /* Google Drive Smart Image Upload Card (tuned for 360px mobile) */
+    .drive-upload-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      background-color: #141414;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drive-upload-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .drive-upload-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .drive-preview-box {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      min-width: 84px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .drive-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .drive-preview-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      background-color: var(--bg);
+      text-align: center;
+      padding: 4px;
+    }
+
+    .drive-preview-fallback small {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .drive-upload-meta {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drive-upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .drive-upload-actions button {
+      flex: 1 1 92px;
+      min-width: 0;
+      min-height: 46px;
+      padding: 8px 10px;
+      font-size: 14px;
+      white-space: normal;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .drive-upload-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .drive-upload-status.is-success {
+      color: #86EFAC;
+    }
+
+    .drive-upload-status.is-error {
+      color: #FCA5A5;
+    }
+
+    .drive-upload-status.is-loading {
+      color: var(--gold);
+    }
+
+    @media (max-width: 400px) {
+      .app-main,
+      .login-screen,
+      .modal-body,
+      .card,
+      .form-grid,
+      .field {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .drive-upload-body {
+        gap: 10px;
+      }
+      .drive-preview-box {
+        width: 72px;
+        height: 72px;
+        min-width: 72px;
+      }
+      .drive-upload-actions button {
+        font-size: 13px;
+        padding: 8px 8px;
+        flex: 1 1 84px;
+      }
+      .modal-sheet {
+        padding-left: 0;
+        padding-right: 0;
+      }
+      .modal-header,
+      .modal-body,
+      .modal-footer {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
   </style>
 </head>
 <body>
+  <div id="globalRuntimeErrorBanner" class="runtime-error-banner hidden" role="alert" aria-live="assertive">
+    <span id="globalRuntimeErrorText"></span>
+    <button id="globalRuntimeErrorCloseBtn" type="button" class="runtime-error-close" aria-label="إغلاق التنبيه">✕</button>
+  </div>
   <!-- Login View -->
   <main id="loginView" class="login-screen" aria-label="تسجيل دخول لوحة التحكم">
     <section class="login-card">
@@ -2195,16 +2388,17 @@
 
             <div class="secret-item">
               <div class="secret-head">
-                <label for="settingImgbbApiKey" class="field-label" style="color: var(--text); font-weight: 700;">مفتاح ImgBB لرفع الصور (ImgbbApiKey)</label>
+                <label for="settingImgbbApiKey" class="field-label" style="color: var(--text); font-weight: 700;">مفتاح ImgBB اختياري (قديم)</label>
                 <span id="statusImgbbKey" class="status-text status-muted">—</span>
               </div>
+              <span class="field-hint" style="display: block; margin-bottom: 6px;">الرفع الحالي يتم مباشرة إلى Google Drive بدون الحاجة إلى مفتاح ImgBB.</span>
               <div class="secret-controls">
                 <input
                   id="settingImgbbApiKey"
                   type="password"
                   class="ltr-input"
                   autocomplete="new-password"
-                  placeholder="أدخل مفتاحاً جديداً فقط عند التحديث"
+                  placeholder="اختياري فقط للتوافق القديم"
                 />
                 <button id="clearImgbbKeyBtn" type="button" class="btn-danger btn-sm hidden">
                   مسح مفتاح ImgBB
@@ -2243,7 +2437,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <h2 id="productModalTitle" class="modal-title">إضافة صنف جديد</h2>
-        <button type="button" class="btn-ghost modal-close" data-close-modal="productModal" aria-label="إغلاق">✕</button>
+        <button id="productModalCloseBtn" type="button" class="btn-ghost modal-close" data-close-modal="productModal" aria-label="إغلاق">✕</button>
       </div>
       <form id="productForm" novalidate style="display: contents;">
         <div class="modal-body">
@@ -2285,18 +2479,32 @@
             </div>
 
             <div class="field" style="grid-column: 1 / -1;">
-              <label for="productImageUrlInput">رابط الصورة</label>
+              <div id="productUploadWrap" class="drive-upload-card">
+                <div class="drive-upload-title">صورة الصنف (ضغط ذكي · حد أقصى 600px · WebP/JPEG · &lt; 40KB)</div>
+                <div class="drive-upload-body">
+                  <div id="productPreviewWrap" class="drive-preview-box">
+                    <img id="productPreviewImg" alt="معاينة صورة الصنف" referrerpolicy="no-referrer" class="hidden" onerror="this.onerror=null;handleProductPreviewError(this);" />
+                    <div id="productPreviewFallback" class="drive-preview-fallback" aria-hidden="true">
+                      <span>A&amp;M</span>
+                      <small>بدون صورة</small>
+                    </div>
+                  </div>
+                  <div class="drive-upload-meta">
+                    <div class="drive-upload-actions">
+                      <button id="productCameraBtn" type="button" class="btn-secondary btn-sm">الكاميرا</button>
+                      <button id="productGalleryBtn" type="button" class="btn-secondary btn-sm">الاستوديو</button>
+                    </div>
+                    <input id="productCameraInput" type="file" accept="image/*" capture="environment" hidden />
+                    <input id="productGalleryInput" type="file" accept="image/*" hidden />
+                    <div id="productUploadStatus" class="drive-upload-status">الرفع مباشر إلى Google Drive بعد الضغط الذكي.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="productImageUrlInput">رابط الصورة المباشر (يُملأ تلقائياً بعد الرفع)</label>
               <input id="productImageUrlInput" type="url" class="ltr-input" placeholder="https://..." />
-              <div id="productUploadWrap" class="upload-row hidden">
-                <label class="btn-secondary btn-sm file-btn" id="productUploadBtnLabel">
-                  <span>رفع صورة من الجهاز</span>
-                  <input id="productImageFileInput" type="file" accept="image/*" />
-                </label>
-                <span id="productUploadStatus" class="field-hint">ضغط تلقائي (حد عرض 1280px وجودة 0.82)</span>
-              </div>
-              <div id="productPreviewWrap" class="preview-box hidden">
-                <img id="productPreviewImg" alt="معاينة صورة الصنف" referrerpolicy="no-referrer" />
-              </div>
             </div>
           </div>
 
@@ -2326,7 +2534,7 @@
         </div>
         <div class="modal-footer">
           <button id="saveProductBtn" type="submit" class="btn-primary">حفظ الصنف</button>
-          <button type="button" class="btn-secondary" data-close-modal="productModal">إلغاء</button>
+          <button id="productModalCancelBtn" type="button" class="btn-secondary" data-close-modal="productModal">إلغاء</button>
         </div>
       </form>
     </div>
@@ -2394,10 +2602,13 @@
     // Mandatory Google Apps Script Web App URL configuration
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdaleRtTtySmcBmPChXuQTrWz_CQzag0l36wNH1edBEYNM3dJwyOxb-bFwIAvcqiiCEA/exec";
     const LOCAL_SCRIPT_URL_KEY = "anawmama_admin_script_url_v1";
+    const SESSION_TOKEN_KEY = "anawmama_admin_session_token_v1";
     const SESSION_PIN_KEY = "anawmama_admin_pin_session_v1";
 
     const REQUEST_TIMEOUT_MS = 25000;
-    const UPLOAD_TIMEOUT_MS = 40000;
+    const UPLOAD_TIMEOUT_MS = 45000;
+    const READ_RETRY_DELAY_MS = 1200;
+    const READ_ONLY_SUB_ACTIONS = ["getAdminData"];
 
     const ALLOWED_ORDER_STATUSES = [
       "قيد المراجعة",
@@ -2430,12 +2641,12 @@
       LoyaltyEarnOnOffers: false,
       LoyaltyEarnOnlyOnDelivered: true,
       hasGeminiApiKey: false,
-      hasImgbbApiKey: false,
+      hasImgbbKey: false,
       hasAdminPin: false
     };
 
     const state = {
-      pin: "",
+      sessionToken: "",
       activeTab: "overview",
       products: [],
       orders: [],
@@ -2453,22 +2664,45 @@
       productQuickFilter: "all",
       loyaltySearch: "",
       busy: false,
-      uploadingImage: false,
+      isUploadingImage: false,
       loginLockedUntil: 0,
       loginLockTimer: null
     };
 
     let confirmResolver = null;
     let lastFocusedElement = null;
+    let productPreviewObjectUrl = null;
+    let activeImageUploadToken = 0;
 
-    // Surface errors via console.error (never swallow errors)
-    window.addEventListener("error", function (event) {
-      console.error("Admin UI error:", event.message, event.filename, event.lineno, event.colno);
-    });
+    // Global runtime error banner helpers
+    function showGlobalRuntimeError(message) {
+      const banner = document.getElementById("globalRuntimeErrorBanner");
+      const textEl = document.getElementById("globalRuntimeErrorText");
+      if (!banner || !textEl) return;
+      const safeMsg = String(message || "حدث خطأ غير متوقع في واجهة اللوحة.").slice(0, 280);
+      textEl.textContent = "تنبيه تقني: " + safeMsg;
+      banner.classList.remove("hidden");
+    }
 
-    window.addEventListener("unhandledrejection", function (event) {
-      console.error("Admin unhandled promise rejection:", event.reason);
-    });
+    function hideGlobalRuntimeError() {
+      const banner = document.getElementById("globalRuntimeErrorBanner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    // Surface errors via console.error + alert banner (never swallow or freeze UI)
+    window.onerror = function (message, source, lineno, colno, error) {
+      const detail = (error && error.message) ? error.message : String(message || "خطأ غير معروف");
+      console.error("Admin UI error:", detail, source, lineno, colno, error);
+      showGlobalRuntimeError(detail);
+      return false;
+    };
+
+    window.onunhandledrejection = function (event) {
+      const reason = event && event.reason;
+      const detail = reason instanceof Error ? reason.message : String(reason || "رفض غير معالج لعملية خلفية.");
+      console.error("Admin unhandled promise rejection:", reason);
+      showGlobalRuntimeError(detail);
+    };
 
     // Safe DOM getter
     function $(id) {
@@ -2486,26 +2720,32 @@
         .replace(/'/g, "&#39;");
     }
 
-    function sanitizeUrl(url) {
+    function safeUrl(url, options) {
       if (url === null || url === undefined) return "";
       const raw = String(url).trim();
       if (!raw) return "";
       if (/[\u0000-\u001F\u007F]/.test(raw)) return "";
-      if (raw.startsWith("./")) {
-        if (raw.startsWith("./..")) return "";
-        return raw;
+      const lower = raw.toLowerCase();
+      if (lower.startsWith("javascript:") || lower.startsWith("data:") || lower.startsWith("blob:") || lower.startsWith("vbscript:")) {
+        return "";
       }
-      if (raw.startsWith("http://") || raw.startsWith("https://")) {
-        try {
-          const parsed = new URL(raw);
-          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-            return parsed.href;
-          }
-        } catch (_err) {
-          return "";
-        }
+      const httpsOnly = Boolean(options && options.httpsOnly);
+      const allowedScheme = httpsOnly
+        ? /^https:\/\//i.test(raw)
+        : /^https?:\/\//i.test(raw);
+      if (!allowedScheme) return "";
+      try {
+        const parsed = new URL(raw);
+        if (httpsOnly && parsed.protocol !== "https:") return "";
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+        return parsed.href;
+      } catch (_err) {
+        return "";
       }
-      return "";
+    }
+
+    function sanitizeUrl(url) {
+      return safeUrl(url);
     }
 
     function isSafeGoogleMapsUrl(url) {
@@ -2976,7 +3216,7 @@
         LoyaltyEarnOnOffers: toBool(src.LoyaltyEarnOnOffers, false),
         LoyaltyEarnOnlyOnDelivered: toBool(src.LoyaltyEarnOnlyOnDelivered, true),
         hasGeminiApiKey: toBool(src.hasGeminiApiKey ?? src.hasGeminiKey, false),
-        hasImgbbApiKey: toBool(src.hasImgbbApiKey ?? src.hasImgbbKey, false),
+        hasImgbbKey: toBool(src.hasImgbbKey, false),
         hasAdminPin: toBool(src.hasAdminPin, false)
       };
     }
@@ -3082,10 +3322,18 @@
       }
     }
 
-    function closeModal(id) {
+    function closeModal(id, options) {
+      const opts = options || {};
       const modal = $(id);
       if (!modal) return;
+      if (id === "productModal" && state.isUploadingImage && !opts.force) {
+        showToast("انتظر حتى يكتمل رفع الصورة أولاً.", "info");
+        return;
+      }
       modal.classList.add("hidden");
+      if (id === "productModal") {
+        resetProductImageUi();
+      }
       if (!document.querySelector(".modal-backdrop:not(.hidden)")) {
         document.body.classList.remove("modal-open");
       }
@@ -3124,107 +3372,153 @@
       if (resolve) resolve(Boolean(result));
     }
 
-    // API Communication
+    // API Communication (Crash-resistant + Read-only single retry + AUTH_REQUIRED guard)
+    function delayMs(ms) {
+      return new Promise(function (resolve) {
+        window.setTimeout(resolve, ms);
+      });
+    }
+
+    function isTransientNetworkError(err) {
+      if (!err) return false;
+      if (err.name === "AbortError") return true;
+      if (err.name === "TypeError") return true;
+      return Boolean(err.isNetworkOrTimeout);
+    }
+
     async function callApi(subAction, payload, options) {
       const opts = options || {};
-      const scriptUrl = getActiveScriptUrl();
-      if (!scriptUrl) {
-        throw new Error("رابط السيرفر غير مضبوط أو غير صالح. اضغط على «إعداد رابط السيرفر» في شاشة الدخول.");
+      const scriptUrl = normalizeScriptUrl(getActiveScriptUrl());
+      if (!scriptUrl || !/^https:\/\//i.test(scriptUrl)) {
+        throw new Error("رابط السيرفر غير مضبوط أو لا يبدأ بـ https://. اضغط على «إعداد رابط السيرفر» في شاشة الدخول.");
       }
 
-      const pinToSend = opts.pin !== undefined ? String(opts.pin) : state.pin;
+      const authFields = {};
+      if (opts.adminPin !== undefined && opts.adminPin !== null && String(opts.adminPin) !== "") {
+        // Send adminPin ONLY for login per Code.gs hardened contract
+        authFields.adminPin = String(opts.adminPin);
+      } else if (opts.sessionToken !== undefined && opts.sessionToken !== null && String(opts.sessionToken) !== "") {
+        authFields.sessionToken = String(opts.sessionToken);
+      } else if (state.sessionToken) {
+        authFields.sessionToken = state.sessionToken;
+      }
+
       const bodyObj = Object.assign(
         {
           action: "adminAction",
-          pin: pinToSend,
           subAction: subAction
         },
+        authFields,
         payload || {}
       );
 
       const timeoutMs = subAction === "uploadImage" ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
-      const controller = new AbortController();
-      const timer = window.setTimeout(function () {
-        controller.abort();
-      }, timeoutMs);
+      const canRetryOnce = READ_ONLY_SUB_ACTIONS.indexOf(subAction) !== -1 && opts.allowRetry !== false;
+
+      const executeAttempt = async function () {
+        const controller = new AbortController();
+        const timer = window.setTimeout(function () {
+          controller.abort();
+        }, timeoutMs);
+
+        try {
+          const res = await fetch(scriptUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            redirect: "follow",
+            cache: "no-store",
+            body: JSON.stringify(bodyObj),
+            signal: controller.signal
+          });
+
+          if (!res.ok) {
+            throw new Error("تعذر الاتصال بالسيرفر (رمز HTTP: " + res.status + ").");
+          }
+
+          const rawText = await res.text();
+          const trimmed = rawText.trimStart();
+          if (trimmed.startsWith("<") || /^<!doctype/i.test(trimmed)) {
+            console.error("Unexpected HTML response for", subAction);
+            throw new Error("أعاد السيرفر صفحة HTML بدلاً من JSON (غالباً خطأ نشر Apps Script أو تسجيل دخول Google). تأكد من ضبط صلاحية النشر إلى Anyone وصحة رابط /exec.");
+          }
+
+          let data;
+          try {
+            data = JSON.parse(rawText);
+          } catch (parseErr) {
+            console.error("Unexpected non-JSON response for", subAction, parseErr);
+            throw new Error("تعذر قراءة استجابة السيرفر (تنسيق غير متوقع).");
+          }
+
+          if (!data || typeof data !== "object") {
+            throw new Error("استجابة السيرفر فارغة أو غير صالحة.");
+          }
+
+          if (data.ok !== true || data.success !== true || data.status === "error" || data.error || data.code === "AUTH_REQUIRED") {
+            const serverMsg = data.error || data.message || (data.code === "AUTH_REQUIRED" ? "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً." : "رفض السيرفر تنفيذ العملية.");
+            const apiErr = new Error(String(serverMsg));
+            if (data.code) apiErr.code = String(data.code);
+            if (data.locked === true) {
+              apiErr.locked = true;
+              apiErr.retryAfterSec = Math.max(10, toNumber(data.retryAfterSeconds ?? data.retryAfter ?? data.lockSeconds, 600));
+            }
+            if (
+              data.code === "AUTH_REQUIRED" ||
+              data.invalidPin === true ||
+              data.unauthorized === true ||
+              data.authError === true ||
+              /رمز الدخول.*(غير صحيح|خطأ|مرفوض|مفقود|غير مضبوط)|PIN غير صحيح|AUTH_REQUIRED/i.test(String(serverMsg))
+            ) {
+              apiErr.authRejected = true;
+            }
+            throw apiErr;
+          }
+
+          if (data.data && typeof data.data === "object" && !Array.isArray(data.data)) {
+            return Object.assign({}, data, data.data);
+          }
+          return data;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            const timeoutErr = new Error("انتهت مهلة الاتصال بالسيرفر (" + Math.round(timeoutMs / 1000) + " ثانية). حاول مرة أخرى.");
+            timeoutErr.isNetworkOrTimeout = true;
+            throw timeoutErr;
+          }
+          if (err && err.name === "TypeError") {
+            const netErr = new Error("تعذر الوصول إلى السيرفر (خطأ شبكة). تحقق من الاتصال بالإنترنت.");
+            netErr.isNetworkOrTimeout = true;
+            throw netErr;
+          }
+          throw err instanceof Error ? err : new Error("حدث خطأ غير متوقع أثناء الاتصال بالسيرفر.");
+        } finally {
+          window.clearTimeout(timer);
+        }
+      };
 
       try {
-        const res = await fetch(scriptUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          redirect: "follow",
-          cache: "no-store",
-          body: JSON.stringify(bodyObj),
-          signal: controller.signal
-        });
-
-        if (!res.ok) {
-          throw new Error("تعذر الاتصال بالسيرفر (رمز HTTP: " + res.status + ").");
+        return await executeAttempt();
+      } catch (firstErr) {
+        if (canRetryOnce && isTransientNetworkError(firstErr)) {
+          console.warn("Retrying read-only action once after", READ_RETRY_DELAY_MS, "ms:", subAction);
+          await delayMs(READ_RETRY_DELAY_MS);
+          return await executeAttempt();
         }
-
-        const rawText = await res.text();
-        if (rawText.trimStart().startsWith("<")) {
-          console.error("Unexpected HTML response for", subAction);
-          throw new Error("أعاد السيرفر صفحة HTML بدلاً من JSON. تحقق من صلاحية نشر Web App (Anyone) أو من صحة رابط /exec.");
-        }
-
-        let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
-          console.error("Unexpected non-JSON response for", subAction, parseErr);
-          throw new Error("تعذر قراءة استجابة السيرفر (تنسيق غير متوقع).");
-        }
-
-        if (!data || typeof data !== "object") {
-          throw new Error("استجابة السيرفر فارغة أو غير صالحة.");
-        }
-
-        if (data.ok === false || data.success === false || data.status === "error" || data.error) {
-          const serverMsg = data.error || data.message || "رفض السيرفر تنفيذ العملية.";
-          const apiErr = new Error(String(serverMsg));
-          if (data.locked === true) {
-            apiErr.locked = true;
-            apiErr.retryAfterSec = Math.max(10, toNumber(data.retryAfterSeconds ?? data.retryAfter ?? data.lockSeconds, 600));
-          }
-          if (
-            data.invalidPin === true ||
-            data.unauthorized === true ||
-            data.authError === true ||
-            /رمز الدخول.*(غير صحيح|خطأ|مرفوض|مفقود|غير مضبوط)|PIN غير صحيح/i.test(String(serverMsg))
-          ) {
-            apiErr.authRejected = true;
-          }
-          throw apiErr;
-        }
-
-        // Support both flat payload and wrapped { data: { ... } } responses
-        if (data.data && typeof data.data === "object" && !Array.isArray(data.data)) {
-          return Object.assign({}, data, data.data);
-        }
-        return data;
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          throw new Error("انتهت مهلة الاتصال بالسيرفر (" + Math.round(timeoutMs / 1000) + " ثانية). حاول مرة أخرى.");
-        }
-        throw err instanceof Error ? err : new Error("حدث خطأ غير متوقع أثناء الاتصال بالسيرفر.");
-      } finally {
-        window.clearTimeout(timer);
+        throw firstErr;
       }
     }
 
     async function callVersionPing() {
-      const scriptUrl = getActiveScriptUrl();
-      if (!scriptUrl) {
+      const scriptUrl = normalizeScriptUrl(getActiveScriptUrl());
+      if (!scriptUrl || !/^https:\/\//i.test(scriptUrl)) {
         throw new Error("رابط السيرفر غير مضبوط أو غير صالح.");
       }
-      const tryAction = async function (actionName) {
+      const tryAction = async function (actionName, isRetry) {
         const controller = new AbortController();
-        const timer = window.setTimeout(function () { controller.abort(); }, 15000);
+        const timer = window.setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
         try {
           const res = await fetch(scriptUrl, {
             method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
             redirect: "follow",
             cache: "no-store",
             body: JSON.stringify({ action: actionName }),
@@ -3237,15 +3531,28 @@
           if (rawText.trimStart().startsWith("<")) {
             throw new Error("أعاد السيرفر صفحة HTML بدلاً من JSON عند فحص النسخة.");
           }
-          return JSON.parse(rawText);
+          try {
+            return JSON.parse(rawText);
+          } catch (_parseErr) {
+            throw new Error("تعذر تحليل استجابة فحص النسخة.");
+          }
+        } catch (err) {
+          if (!isRetry && isTransientNetworkError(err)) {
+            await delayMs(READ_RETRY_DELAY_MS);
+            return await tryAction(actionName, true);
+          }
+          if (err && err.name === "AbortError") {
+            throw new Error("انتهت مهلة فحص النسخة.");
+          }
+          throw err;
         } finally {
           window.clearTimeout(timer);
         }
       };
 
-      let data = await tryAction("getVersion");
+      let data = await tryAction("getVersion", false);
       if (!data || data.ok === false || data.success === false || data.status === "error") {
-        data = await tryAction("pingVersion");
+        data = await tryAction("pingVersion", false);
       }
       if (!data || data.ok === false || data.success === false || data.status === "error") {
         throw new Error((data && (data.error || data.message)) || "تعذر قراءة نسخة الكتالوج من السيرفر.");
@@ -3298,12 +3605,21 @@
       state.loginLockTimer = window.setInterval(updateTick, 1000);
     }
 
-    function handleAuthFailureIfNeeded(err) {
-      if (!err || (!err.locked && !err.authRejected)) return false;
+    function clearSessionStorageAuth() {
       try {
+        sessionStorage.removeItem(SESSION_TOKEN_KEY);
         sessionStorage.removeItem(SESSION_PIN_KEY);
-      } catch (_err) { /* ignore */ }
-      state.pin = "";
+      } catch (err) {
+        console.error("Failed clearing sessionStorage:", err);
+      }
+      state.sessionToken = "";
+    }
+
+    function handleAuthFailureIfNeeded(err) {
+      if (!err || (!err.locked && !err.authRejected && err.code !== "AUTH_REQUIRED")) return false;
+      clearSessionStorageAuth();
+      state.isUploadingImage = false;
+      activeImageUploadToken += 1;
       state.products = [];
       state.orders = [];
       state.loyalty = [];
@@ -3317,10 +3633,12 @@
       $("loyaltyCustomersList").innerHTML = "";
       $("overviewPendingList").innerHTML = "";
       $("overviewQuickSummary").innerHTML = "";
-      closeModal("productModal");
-      closeModal("loyaltyModal");
+      closeModal("productModal", { force: true });
+      closeModal("loyaltyModal", { force: true });
       if (confirmResolver) finishConfirm(false);
-      showLoginScreen(err.message);
+      showLoginScreen(err.code === "AUTH_REQUIRED"
+        ? "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً."
+        : err.message);
       if (err.locked) {
         startLoginLockout(err.retryAfterSec || 600, err.message);
       }
@@ -3356,7 +3674,14 @@
         state.loyalty = data.loyalty.map(normalizeLoyaltyRow);
       }
       if (data.settings && typeof data.settings === "object") {
-        state.settings = normalizeSettings(data.settings);
+        const mergedSettings = Object.assign({}, data.settings);
+        if (data.hasAdminPin !== undefined && mergedSettings.hasAdminPin === undefined) {
+          mergedSettings.hasAdminPin = data.hasAdminPin;
+        }
+        if (data.hasGeminiApiKey !== undefined && mergedSettings.hasGeminiApiKey === undefined) {
+          mergedSettings.hasGeminiApiKey = data.hasGeminiApiKey;
+        }
+        state.settings = normalizeSettings(mergedSettings);
       }
       syncCatalogMeta(data, true);
       renderAll();
@@ -3435,13 +3760,18 @@
       renderAll();
     }
 
-    function lockAndLogout() {
-      try {
-        sessionStorage.removeItem(SESSION_PIN_KEY);
-      } catch (err) {
-        console.error("Failed clearing sessionStorage:", err);
+    async function lockAndLogout() {
+      const tokenToRevoke = state.sessionToken;
+      if (tokenToRevoke && getActiveScriptUrl()) {
+        try {
+          await callApi("logout", {}, { sessionToken: tokenToRevoke, allowRetry: false });
+        } catch (logoutErr) {
+          console.error("Server logout notification failed (proceeding to local wipe):", logoutErr);
+        }
       }
-      state.pin = "";
+      clearSessionStorageAuth();
+      state.isUploadingImage = false;
+      activeImageUploadToken += 1;
       state.products = [];
       state.orders = [];
       state.loyalty = [];
@@ -3475,8 +3805,8 @@
       $("headerStoreName").textContent = DEFAULT_SETTINGS.StoreName;
       renderSyncBar();
 
-      closeModal("productModal");
-      closeModal("loyaltyModal");
+      closeModal("productModal", { force: true });
+      closeModal("loyaltyModal", { force: true });
       if (confirmResolver) finishConfirm(false);
 
       showLoginScreen("");
@@ -4240,6 +4570,59 @@
       }
     }
 
+    function revokeProductPreviewObjectUrl() {
+      if (productPreviewObjectUrl) {
+        try {
+          URL.revokeObjectURL(productPreviewObjectUrl);
+        } catch (_err) { /* ignore */ }
+        productPreviewObjectUrl = null;
+      }
+    }
+
+    function handleProductPreviewError(imgEl) {
+      if (imgEl) {
+        imgEl.classList.add("hidden");
+        imgEl.removeAttribute("src");
+      }
+      const fb = $("productPreviewFallback");
+      if (fb) fb.classList.remove("hidden");
+    }
+
+    function updateProductPreview(rawUrl) {
+      const img = $("productPreviewImg");
+      const fb = $("productPreviewFallback");
+      if (!img || !fb) return;
+      const safe = safeUrl(rawUrl);
+      if (safe) {
+        img.src = safe;
+        img.classList.remove("hidden");
+        fb.classList.add("hidden");
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+        fb.classList.remove("hidden");
+      }
+    }
+
+    function setProductUploadStatus(text, tone) {
+      const el = $("productUploadStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "drive-upload-status" + (tone ? " is-" + tone : "");
+    }
+
+    function resetProductImageUi() {
+      revokeProductPreviewObjectUrl();
+      const cam = $("productCameraInput");
+      const gal = $("productGalleryInput");
+      const urlInput = $("productImageUrlInput");
+      if (cam) cam.value = "";
+      if (gal) gal.value = "";
+      if (urlInput) urlInput.value = "";
+      updateProductPreview("");
+      setProductUploadStatus("الرفع مباشر إلى Google Drive بعد الضغط الذكي.", "");
+    }
+
     function renderSettingsTab() {
       const s = state.settings;
       $("settingStoreName").value = s.StoreName;
@@ -4265,25 +4648,35 @@
       $("clearGeminiKeyBtn").classList.toggle("hidden", !s.hasGeminiApiKey);
 
       const statusImgbb = $("statusImgbbKey");
-      statusImgbb.textContent = s.hasImgbbApiKey ? "مضبوط" : "غير مضبوط";
-      statusImgbb.className = "status-text " + (s.hasImgbbApiKey ? "status-green" : "status-red");
-      $("clearImgbbKeyBtn").classList.toggle("hidden", !s.hasImgbbApiKey);
+      statusImgbb.textContent = s.hasImgbbKey ? "مضبوط (اختياري)" : "غير مطلوب (Google Drive مفعّل)";
+      statusImgbb.className = "status-text " + (s.hasImgbbKey ? "status-gold" : "status-green");
+      $("clearImgbbKeyBtn").classList.toggle("hidden", !s.hasImgbbKey);
 
       const statusPin = $("statusAdminPin");
       statusPin.textContent = s.hasAdminPin ? "مضبوط" : "غير مضبوط";
       statusPin.className = "status-text " + (s.hasAdminPin ? "status-green" : "status-red");
 
-      // Also sync product upload button visibility
-      $("productUploadWrap").classList.toggle("hidden", !s.hasImgbbApiKey);
+      // Google Drive upload card is always visible
+      $("productUploadWrap").classList.remove("hidden");
     }
 
     // Product Modal
     function updateProductPriceWarning() {
-      const priceP = toPiasters($("productPriceInput").value);
+      const priceRaw = normalizeDigits($("productPriceInput").value).trim();
+      const priceP = priceRaw === "" ? 0 : toPiasters(priceRaw);
       const oldPriceP = toPiasters($("productOldPriceInput").value);
       const warn = $("productPriceWarning");
+      const messages = [];
+      if (priceP === 0) {
+        messages.push("تنبيه: السعر الحالي يساوي 0 — سيظهر الصنف كـ «السعر يُحدد على واتساب» ويُحظر الشراء المباشر على المتجر.");
+      }
       if (oldPriceP > 0 && oldPriceP <= priceP) {
-        warn.textContent = "تنبيه: السعر القديم أقل من أو يساوي السعر الحالي، لذلك لن تظهر شارة خصم. يمكنك الحفظ رغم ذلك.";
+        messages.push("تنبيه: السعر القديم أقل من أو يساوي السعر الحالي، لذلك لن تظهر شارة خصم. يمكنك الحفظ رغم ذلك.");
+      } else if (priceP === 0 && oldPriceP > 0) {
+        messages.push("تنبيه: تم تحديد سعر قديم رغم أن السعر الحالي 0 — لن تظهر نسبة خصم.");
+      }
+      if (messages.length > 0) {
+        warn.textContent = messages.join(" ");
         warn.classList.remove("hidden");
       } else {
         warn.textContent = "";
@@ -4292,11 +4685,17 @@
     }
 
     function openProductModal(product) {
+      if (state.isUploadingImage) {
+        showToast("انتظر حتى يكتمل رفع الصورة قبل فتح صنف آخر.", "info");
+        return;
+      }
       $("productFormError").classList.add("hidden");
       $("productFormError").textContent = "";
-      $("productUploadStatus").textContent = "ضغط تلقائي (حد عرض 1280px وجودة 0.82)";
-      $("productImageFileInput").value = "";
-      $("productUploadWrap").classList.toggle("hidden", !state.settings.hasImgbbApiKey);
+      $("productUploadWrap").classList.remove("hidden");
+      revokeProductPreviewObjectUrl();
+      if ($("productCameraInput")) $("productCameraInput").value = "";
+      if ($("productGalleryInput")) $("productGalleryInput").value = "";
+      setProductUploadStatus("الرفع مباشر إلى Google Drive بعد الضغط الذكي.", "");
 
       if (product) {
         $("productModalTitle").textContent = "تعديل صنف";
@@ -4310,6 +4709,7 @@
         $("productImageUrlInput").value = product.imageUrl;
         $("productInStockInput").checked = Boolean(product.inStock);
         $("productIsOfferInput").checked = Boolean(product.isOffer);
+        updateProductPreview(product.imageUrl);
       } else {
         $("productModalTitle").textContent = "إضافة صنف جديد";
         $("productIdInput").value = "";
@@ -4322,69 +4722,219 @@
         $("productImageUrlInput").value = "";
         $("productInStockInput").checked = true;
         $("productIsOfferInput").checked = false;
+        updateProductPreview("");
       }
 
       updateProductPriceWarning();
-      updateSettingsImagePreview("productImageUrlInput", "productPreviewWrap", "productPreviewImg");
       openModal("productModal");
     }
 
-    // Canvas Image Compression -> Raw Base64 (without data URI prefix)
-    function compressImageToRawBase64(file) {
-      return new Promise(function (resolve, reject) {
-        if (!file || !file.type || !file.type.startsWith("image/")) {
-          reject(new Error("يرجى اختيار ملف صورة صالح."));
+    // Smart Google Drive Image Compression Engine (WebP/JPEG via canvas.toBlob, <= 600px, target <= 40KB, max <= 300KB)
+    function isLikelyImageFile(file) {
+      if (!file) return false;
+      if (file.type && file.type.startsWith("image/")) return true;
+      if (!file.type || file.type === "application/octet-stream") {
+        return /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(String(file.name || ""));
+      }
+      return false;
+    }
+
+    function isHeicFile(file) {
+      const name = String((file && file.name) || "").toLowerCase();
+      const type = String((file && file.type) || "").toLowerCase();
+      return type.includes("heic") || type.includes("heif") || /\.(heic|heif)$/i.test(name);
+    }
+
+    function canvasToBlobAsync(canvas, mimeType, quality) {
+      return new Promise(function (resolve) {
+        if (typeof canvas.toBlob !== "function") {
+          resolve(null);
           return;
         }
+        try {
+          canvas.toBlob(function (blob) {
+            resolve(blob || null);
+          }, mimeType, quality);
+        } catch (_err) {
+          resolve(null);
+        }
+      });
+    }
+
+    function blobToRawBase64(blob) {
+      return new Promise(function (resolve, reject) {
         const reader = new FileReader();
         reader.onerror = function () {
-          reject(new Error("تعذر قراءة ملف الصورة من الجهاز."));
+          reject(new Error("تعذر تحويل الصورة المضغوطة إلى Base64."));
         };
-        reader.onload = function (ev) {
-          const img = new Image();
-          img.onerror = function () {
-            reject(new Error("تعذر فتح الصورة للمعالجة."));
-          };
-          img.onload = function () {
-            try {
-              const maxWidth = 1280;
-              let width = img.naturalWidth || img.width;
-              let height = img.naturalHeight || img.height;
-              if (width > maxWidth) {
-                height = Math.round((height * maxWidth) / width);
-                width = maxWidth;
-              }
-              const canvas = document.createElement("canvas");
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext("2d");
-              if (!ctx) {
-                reject(new Error("المتصفح لا يدعم ضغط الصور عبر Canvas."));
-                return;
-              }
-              ctx.fillStyle = "#0F0F0F";
-              ctx.fillRect(0, 0, width, height);
-              ctx.drawImage(img, 0, 0, width, height);
-              const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-              const parts = dataUrl.split(",");
-              if (parts.length < 2 || !parts[1]) {
-                reject(new Error("فشل استخراج بيانات الصورة المضغوطة."));
-                return;
-              }
-              const rawBase64 = parts[1];
-              if (rawBase64.length > 3800000) {
-                reject(new Error("حجم الصورة بعد الضغط كبير جداً (تجاوز الحد المسموح 3,800,000 حرف). يرجى اختيار صورة أصغر."));
-                return;
-              }
-              resolve(rawBase64);
-            } catch (canvasErr) {
-              reject(canvasErr);
-            }
-          };
-          img.src = ev.target.result;
+        reader.onload = function () {
+          const result = String(reader.result || "");
+          const commaIdx = result.indexOf(",");
+          if (commaIdx === -1) {
+            reject(new Error("تنسيق Base64 غير صالح."));
+            return;
+          }
+          const raw = result.slice(commaIdx + 1);
+          if (!raw) {
+            reject(new Error("بيانات الصورة المضغوطة فارغة."));
+            return;
+          }
+          resolve(raw);
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(blob);
       });
+    }
+
+    function loadImageElementFromObjectUrl(objectUrl, heicHint) {
+      return new Promise(function (resolve, reject) {
+        const img = new Image();
+        img.onload = function () {
+          resolve(img);
+        };
+        img.onerror = function () {
+          reject(new Error(
+            heicHint
+              ? "تعذر فك صورة بصيغة HEIC/HEIF على هذا المتصفح. جرّب التقاط صورة جديدة من الكاميرا أو تحويلها إلى JPG/PNG."
+              : "تعذر فتح الصورة للمعالجة. تأكد من أن الملف غير تالف."
+          ));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function compressImageToDrivePayload(file) {
+      if (!isLikelyImageFile(file)) {
+        throw new Error("يرجى اختيار ملف صورة صالح فقط (JPG, PNG, WebP, HEIC).");
+      }
+
+      const heicHint = isHeicFile(file);
+      let bitmap = null;
+      let fallbackImg = null;
+      let objectUrl = null;
+      let sourceWidth = 0;
+      let sourceHeight = 0;
+
+      try {
+        if (typeof window.createImageBitmap === "function") {
+          try {
+            bitmap = await window.createImageBitmap(file, { imageOrientation: "from-image" });
+            sourceWidth = bitmap.width;
+            sourceHeight = bitmap.height;
+          } catch (_bitmapErr) {
+            bitmap = null;
+          }
+        }
+
+        if (!bitmap) {
+          objectUrl = URL.createObjectURL(file);
+          fallbackImg = await loadImageElementFromObjectUrl(objectUrl, heicHint);
+          sourceWidth = fallbackImg.naturalWidth || fallbackImg.width;
+          sourceHeight = fallbackImg.naturalHeight || fallbackImg.height;
+        }
+
+        const drawable = bitmap || fallbackImg;
+        if (!drawable || !Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth <= 0 || sourceHeight <= 0) {
+          throw new Error("تعذر قراءة أبعاد الصورة.");
+        }
+
+        const TARGET_MAX_BYTES = 40 * 1024;
+        const HARD_MAX_BYTES = 300 * 1024;
+        const maxSides = [600, 500, 420];
+        const qualities = [0.82, 0.75, 0.68, 0.61, 0.54, 0.47, 0.40, 0.35];
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          throw new Error("المتصفح لا يدعم ضغط الصور عبر Canvas.");
+        }
+
+        let webpSupported = null;
+        let bestBlob = null;
+        let bestWidth = 0;
+        let bestHeight = 0;
+
+        for (let s = 0; s < maxSides.length; s += 1) {
+          const maxSide = maxSides[s];
+          const longest = Math.max(sourceWidth, sourceHeight);
+          const scale = longest > maxSide ? (maxSide / longest) : 1;
+          const targetW = Math.max(1, Math.round(sourceWidth * scale));
+          const targetH = Math.max(1, Math.round(sourceHeight * scale));
+
+          canvas.width = targetW;
+          canvas.height = targetH;
+
+          // Try WebP first (verify blob.type === "image/webp" against iOS Safari silent PNG fallback)
+          if (webpSupported !== false) {
+            ctx.clearRect(0, 0, targetW, targetH);
+            ctx.drawImage(drawable, 0, 0, targetW, targetH);
+
+            for (let qIdx = 0; qIdx < qualities.length; qIdx += 1) {
+              const q = qualities[qIdx];
+              const blob = await canvasToBlobAsync(canvas, "image/webp", q);
+              if (!blob || blob.type !== "image/webp") {
+                webpSupported = false;
+                break;
+              }
+              webpSupported = true;
+              if (!bestBlob || blob.size < bestBlob.size) {
+                bestBlob = blob;
+                bestWidth = targetW;
+                bestHeight = targetH;
+              }
+              if (blob.size <= TARGET_MAX_BYTES) {
+                const rawBase64 = await blobToRawBase64(blob);
+                return { base64: rawBase64, mimeType: "image/webp", sizeBytes: blob.size, width: targetW, height: targetH };
+              }
+            }
+          }
+
+          // Fallback to JPEG with mandatory #FFFFFF background fill before drawImage
+          if (webpSupported === false) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(drawable, 0, 0, targetW, targetH);
+
+            for (let qIdx = 0; qIdx < qualities.length; qIdx += 1) {
+              const q = qualities[qIdx];
+              const blob = await canvasToBlobAsync(canvas, "image/jpeg", q);
+              if (!blob) continue;
+              if (!bestBlob || blob.size < bestBlob.size) {
+                bestBlob = blob;
+                bestWidth = targetW;
+                bestHeight = targetH;
+              }
+              if (blob.size <= TARGET_MAX_BYTES) {
+                const rawBase64 = await blobToRawBase64(blob);
+                return { base64: rawBase64, mimeType: "image/jpeg", sizeBytes: blob.size, width: targetW, height: targetH };
+              }
+            }
+          }
+        }
+
+        if (!bestBlob) {
+          throw new Error(
+            heicHint
+              ? "تعذر ضغط صورة HEIC/HEIF على هذا المتصفح. يرجى اختيار صورة بصيغة JPG أو PNG."
+              : "فشل ضغط الصورة إلى تنسيق مدعوم."
+          );
+        }
+
+        if (bestBlob.size > HARD_MAX_BYTES) {
+          const kb = Math.round(bestBlob.size / 1024);
+          throw new Error("حجم الصورة بعد الضغط (" + kb + " KB) لا يزال أكبر من الحد الأقصى المسموح (300 KB). يرجى اختيار صورة أبسط أو أقل حجماً.");
+        }
+
+        const finalMime = bestBlob.type === "image/webp" ? "image/webp" : "image/jpeg";
+        const rawBase64 = await blobToRawBase64(bestBlob);
+        return { base64: rawBase64, mimeType: finalMime, sizeBytes: bestBlob.size, width: bestWidth, height: bestHeight };
+      } finally {
+        if (bitmap && typeof bitmap.close === "function") {
+          try { bitmap.close(); } catch (_err) { /* ignore */ }
+        }
+        if (objectUrl) {
+          try { URL.revokeObjectURL(objectUrl); } catch (_err) { /* ignore */ }
+        }
+      }
     }
 
     // Loyalty Edit Modal
@@ -4444,23 +4994,29 @@
       btn.textContent = "جاري التحقق...";
       let isLockedResponse = false;
       try {
-        const data = await callApi("getAdminData", {}, { pin: pin });
-        clearLoginLockout();
-        state.pin = pin;
-        try {
-          sessionStorage.setItem(SESSION_PIN_KEY, pin);
-        } catch (storageErr) {
-          console.error("Failed saving session PIN:", storageErr);
+        const data = await callApi("login", {}, { adminPin: pin, allowRetry: false });
+        const returnedToken = (typeof data.sessionToken === "string" && data.sessionToken.trim())
+          ? data.sessionToken.trim()
+          : "";
+        if (!returnedToken) {
+          throw new Error("لم يُعد السيرفر رمز جلسة صالحاً (sessionToken). تعذّر فتح لوحة التحكم.");
         }
+
+        clearLoginLockout();
+        state.sessionToken = returnedToken;
+        try {
+          sessionStorage.setItem(SESSION_TOKEN_KEY, returnedToken);
+          sessionStorage.removeItem(SESSION_PIN_KEY);
+        } catch (storageErr) {
+          console.error("Failed saving sessionToken:", storageErr);
+        }
+
         pinInput.value = "";
         showDashboardScreen();
         applyAdminData(data);
         showToast("تم تسجيل الدخول بنجاح.", "success");
       } catch (err) {
-        state.pin = "";
-        try {
-          sessionStorage.removeItem(SESSION_PIN_KEY);
-        } catch (_err) { /* ignore */ }
+        clearSessionStorageAuth();
         if (err && err.locked === true) {
           isLockedResponse = true;
           startLoginLockout(err.retryAfterSec || 600, err.message);
@@ -4560,7 +5116,7 @@
 
     async function handleProductFormSubmit(ev) {
       ev.preventDefault();
-      if (state.uploadingImage) {
+      if (state.isUploadingImage) {
         showToast("انتظر حتى يكتمل رفع الصورة أولاً.", "info");
         return;
       }
@@ -4605,8 +5161,8 @@
         $("productOldPriceInput").focus();
         return;
       }
-      if (imageUrl && !sanitizeUrl(imageUrl)) {
-        errBox.textContent = "رابط الصورة غير آمن أو غير صالح. يُقبل فقط http:// أو https:// أو ./.";
+      if (imageUrl && !safeUrl(imageUrl)) {
+        errBox.textContent = "رابط الصورة غير آمن أو غير صالح. يُقبل فقط https:// أو http:// (ممنوع javascript: و data: و blob:).";
         errBox.classList.remove("hidden");
         $("productImageUrlInput").focus();
         return;
@@ -4839,72 +5395,115 @@
     }
 
     async function handleProductImageUpload(ev) {
-      const file = ev.target.files && ev.target.files[0];
+      const inputEl = ev && ev.target;
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      // Immediately reset input.value so selecting the same photo again triggers change event
+      if (inputEl) inputEl.value = "";
       if (!file) return;
-      if (!state.settings.hasImgbbApiKey) {
-        showToast("مفتاح ImgBB غير مضبوط على السيرفر.", "error");
-        ev.target.value = "";
+
+      if (state.isUploadingImage) {
+        showToast("يوجد رفع صورة قيد التنفيذ حالياً، يرجى الانتظار.", "info");
         return;
       }
-      if (!file.type || !file.type.startsWith("image/")) {
+
+      if (!isLikelyImageFile(file)) {
+        setProductUploadStatus("يرجى اختيار ملف صورة صالح فقط.", "error");
         showToast("يرجى اختيار ملف صورة صالح فقط.", "error");
-        ev.target.value = "";
-        return;
-      }
-      if (file.size > 20 * 1024 * 1024) {
-        showToast("حجم ملف الصورة كبير جداً (الحد الأقصى قبل الضغط 20 ميجابايت).", "error");
-        ev.target.value = "";
         return;
       }
 
-      const statusEl = $("productUploadStatus");
+      if (file.size > 25 * 1024 * 1024) {
+        const msg = "حجم ملف الصورة كبير جداً (الحد الأقصى قبل الضغط 25 ميجابايت).";
+        setProductUploadStatus(msg, "error");
+        showToast(msg, "error");
+        return;
+      }
+
       const saveBtn = $("saveProductBtn");
-      const fileInput = $("productImageFileInput");
-      const currentProductId = $("productIdInput").value.trim();
+      const camBtn = $("productCameraBtn");
+      const galBtn = $("productGalleryBtn");
+      const closeBtn = $("productModalCloseBtn");
+      const cancelBtn = $("productModalCancelBtn");
+      const urlInput = $("productImageUrlInput");
+      const previousUrl = urlInput.value;
+      // Lock targetProductId & upload token BEFORE any await to prevent cross-product write races
+      const targetProductId = $("productIdInput").value.trim();
+      const uploadToken = ++activeImageUploadToken;
 
-      state.uploadingImage = true;
-      saveBtn.disabled = true;
-      fileInput.disabled = true;
-      statusEl.textContent = "جاري ضغط الصورة ورفعها...";
+      state.isUploadingImage = true;
+      if (saveBtn) saveBtn.disabled = true;
+      if (camBtn) camBtn.disabled = true;
+      if (galBtn) galBtn.disabled = true;
+      if (closeBtn) closeBtn.disabled = true;
+      if (cancelBtn) cancelBtn.disabled = true;
+      setProductUploadStatus("جاري الضغط الذكي والرفع إلى Google Drive...", "loading");
 
       try {
-        const rawBase64 = await compressImageToRawBase64(file);
-        const uploadPayload = { imageBase64: rawBase64 };
-        if (currentProductId) {
-          uploadPayload.productId = currentProductId;
-        }
-        const res = await callApi("uploadImage", uploadPayload);
-        const uploadedUrl = sanitizeUrl(res.imageUrl);
-        if (!uploadedUrl) {
-          throw new Error("لم يُعد السيرفر رابط صورة صالحاً.");
-        }
-        $("productImageUrlInput").value = uploadedUrl;
-        updateSettingsImagePreview("productImageUrlInput", "productPreviewWrap", "productPreviewImg");
+        const compressed = await compressImageToDrivePayload(file);
+        const kb = Math.max(1, Math.round(compressed.sizeBytes / 1024));
+        setProductUploadStatus("جاري رفع الصورة (" + kb + " KB) إلى Google Drive...", "loading");
 
+        const uploadPayload = {
+          imageBase64: compressed.base64,
+          mimeType: compressed.mimeType,
+          productId: targetProductId
+        };
+
+        const res = await callApi("uploadImage", uploadPayload, { allowRetry: false });
+        const rawUploaded = typeof res.imageUrl === "string" ? res.imageUrl.trim() : "";
+        const uploadedUrl = safeUrl(rawUploaded, { httpsOnly: true });
+        if (!uploadedUrl) {
+          throw new Error("لم يُعد السيرفر رابط صورة HTTPS صالحاً (تم رفض أي رابط blob: أو data:).");
+        }
+
+        // Update state strictly for targetProductId
         if (Array.isArray(res.products)) {
           state.products = res.products.map(normalizeProduct);
-        } else if (currentProductId) {
-          const target = state.products.find(function (p) { return p.id === currentProductId; });
+        } else if (targetProductId) {
+          const target = state.products.find(function (p) { return p.id === targetProductId; });
           if (target) target.imageUrl = uploadedUrl;
         }
         syncCatalogMeta(res, true);
-        if (currentProductId) {
+        if (targetProductId) {
           renderProducts();
         }
-        statusEl.textContent = currentProductId
-          ? "تم رفع الصورة وربطها بالمنتج مباشرة."
-          : "تم رفع الصورة بنجاح وإدراج الرابط.";
-        showToast("تم رفع الصورة بنجاح.", "success");
+
+        const isSameModalTarget =
+          uploadToken === activeImageUploadToken &&
+          !$("productModal").classList.contains("hidden") &&
+          $("productIdInput").value.trim() === targetProductId;
+
+        if (isSameModalTarget) {
+          urlInput.value = uploadedUrl;
+          updateProductPreview(uploadedUrl);
+          setProductUploadStatus("تم الرفع بنجاح (" + kb + " KB)", "success");
+        }
+        showToast("تم الرفع بنجاح (" + kb + " KB).", "success");
       } catch (err) {
+        const isSameModalTarget =
+          uploadToken === activeImageUploadToken &&
+          !$("productModal").classList.contains("hidden") &&
+          $("productIdInput").value.trim() === targetProductId;
+        if (isSameModalTarget) {
+          // Keep previous URL & preview untouched on error
+          urlInput.value = previousUrl;
+          updateProductPreview(previousUrl);
+        }
         if (handleAuthFailureIfNeeded(err)) return;
-        statusEl.textContent = "فشل الرفع: " + err.message;
-        console.error("uploadImage failed:", err.message);
-        showToast(err.message, "error");
+        const errMsg = (err && err.message) ? err.message : "تعذر رفع الصورة.";
+        if (isSameModalTarget) {
+          setProductUploadStatus("فشل الرفع: " + errMsg, "error");
+        }
+        console.error("uploadImage failed:", errMsg);
+        showToast(errMsg, "error");
       } finally {
-        state.uploadingImage = false;
-        saveBtn.disabled = false;
-        fileInput.disabled = false;
-        fileInput.value = "";
+        state.isUploadingImage = false;
+        revokeProductPreviewObjectUrl();
+        if (saveBtn) saveBtn.disabled = false;
+        if (camBtn) camBtn.disabled = false;
+        if (galBtn) galBtn.disabled = false;
+        if (closeBtn) closeBtn.disabled = false;
+        if (cancelBtn) cancelBtn.disabled = false;
       }
     }
 
@@ -5124,9 +5723,8 @@
         HideOutOfStock: $("settingHideOutOfStock").checked
       };
 
-      // Send secret keys ONLY when non-empty
+      // Send secret keys ONLY when non-empty (ImgbbApiKey is ignored by Code.gs — uploads go directly to Drive)
       if (geminiVal) settingsPayload.GeminiApiKey = geminiVal;
-      if (imgbbVal) settingsPayload.ImgbbApiKey = imgbbVal;
       if (newPinVal) settingsPayload.AdminPin = newPinVal;
 
       const btn = $("saveSettingsBtn");
@@ -5135,11 +5733,17 @@
       try {
         const res = await callApi("saveSettings", { settings: settingsPayload });
         if (newPinVal) {
-          state.pin = newPinVal;
-          try {
-            sessionStorage.setItem(SESSION_PIN_KEY, newPinVal);
-          } catch (storageErr) {
-            console.error("Failed updating session PIN:", storageErr);
+          const nextToken = (typeof res.sessionToken === "string" && res.sessionToken.trim())
+            ? res.sessionToken.trim()
+            : "";
+          if (nextToken) {
+            state.sessionToken = nextToken;
+            try {
+              sessionStorage.setItem(SESSION_TOKEN_KEY, nextToken);
+              sessionStorage.removeItem(SESSION_PIN_KEY);
+            } catch (storageErr) {
+              console.error("Failed updating sessionToken:", storageErr);
+            }
           }
         }
         $("settingGeminiApiKey").value = "";
@@ -5167,10 +5771,14 @@
 
     async function handleClearSecretKey(keyType, triggerBtn) {
       const isGemini = keyType === "gemini";
-      const label = isGemini ? "مفتاح Gemini" : "مفتاح ImgBB";
+      if (!isGemini) {
+        showToast("رفع الصور يعمل مباشرة عبر Google Drive، ويتجاهل السيرفر مفاتيح ImgBB بأمان.", "info");
+        return;
+      }
+      const label = "مفتاح Gemini";
       const confirmed = await askConfirm({
         title: "تأكيد مسح " + label,
-        message: "هل أنت متأكد من مسح " + label + " من السيرفر؟" + (isGemini ? "" : " سيختفي زر رفع الصور من الجهاز حتى يتم إضافة مفتاح جديد."),
+        message: "هل أنت متأكد من مسح " + label + " من السيرفر؟",
         confirmText: "مسح المفتاح",
         danger: true
       });
@@ -5178,9 +5786,7 @@
 
       triggerBtn.disabled = true;
       try {
-        const settingsPayload = isGemini
-          ? { clearGeminiApiKey: true }
-          : { clearImgbbApiKey: true };
+        const settingsPayload = { clearGeminiApiKey: true };
         const res = await callApi("saveSettings", { settings: settingsPayload });
         if (res.settings && typeof res.settings === "object") {
           state.settings = normalizeSettings(res.settings);
@@ -5223,7 +5829,14 @@
         }
       });
 
-      $("resetScriptUrlBtn").addEventListener("click", function () {
+      $("resetScriptUrlBtn").addEventListener("click", async function () {
+        const confirmed = await askConfirm({
+          title: "استعادة رابط السيرفر الافتراضي",
+          message: "هل تريد مسح رابط السيرفر المخصص والعودة إلى الرابط الافتراضي؟",
+          confirmText: "استعادة الافتراضي",
+          danger: true
+        });
+        if (!confirmed) return;
         try {
           localStorage.removeItem(LOCAL_SCRIPT_URL_KEY);
         } catch (_err) { /* ignore */ }
@@ -5388,14 +6001,24 @@
         }
       });
 
+      // Global runtime error banner close button
+      $("globalRuntimeErrorCloseBtn").addEventListener("click", hideGlobalRuntimeError);
+
       // Product Modal events
       $("productForm").addEventListener("submit", handleProductFormSubmit);
       $("productPriceInput").addEventListener("input", updateProductPriceWarning);
       $("productOldPriceInput").addEventListener("input", updateProductPriceWarning);
       $("productImageUrlInput").addEventListener("input", function () {
-        updateSettingsImagePreview("productImageUrlInput", "productPreviewWrap", "productPreviewImg");
+        updateProductPreview($("productImageUrlInput").value);
       });
-      $("productImageFileInput").addEventListener("change", handleProductImageUpload);
+      $("productCameraBtn").addEventListener("click", function () {
+        if (!state.isUploadingImage) $("productCameraInput").click();
+      });
+      $("productGalleryBtn").addEventListener("click", function () {
+        if (!state.isUploadingImage) $("productGalleryInput").click();
+      });
+      $("productCameraInput").addEventListener("change", handleProductImageUpload);
+      $("productGalleryInput").addEventListener("change", handleProductImageUpload);
 
       // Loyalty Tab events
       $("loyaltyEnabledToggle").addEventListener("change", handleToggleLoyaltyEnabled);
@@ -5521,6 +6144,13 @@
           target.closest(".preview-box").classList.add("hidden");
         }
       }, true);
+      // Warn before leaving page if inline quick price edits are unsaved
+      window.addEventListener("beforeunload", function (ev) {
+        if (state.isUploadingImage || getDirtyQuickProductIds().length > 0) {
+          ev.preventDefault();
+          ev.returnValue = "";
+        }
+      });
     }
 
     // Boot
@@ -5529,23 +6159,22 @@
       bindEvents();
       updateLoginUrlNotice();
 
-      let savedPin = "";
+      let savedToken = "";
       try {
-        savedPin = sessionStorage.getItem(SESSION_PIN_KEY) || "";
+        savedToken = sessionStorage.getItem(SESSION_TOKEN_KEY) || "";
+        // Always purge any legacy raw PIN entry from sessionStorage
+        sessionStorage.removeItem(SESSION_PIN_KEY);
       } catch (err) {
         console.error("Failed reading sessionStorage:", err);
       }
 
-      if (savedPin && getActiveScriptUrl()) {
-        state.pin = savedPin;
+      if (savedToken && getActiveScriptUrl()) {
+        state.sessionToken = savedToken;
         showDashboardScreen();
         const ok = await loadAdminData(false);
         if (!ok) {
-          state.pin = "";
-          try {
-            sessionStorage.removeItem(SESSION_PIN_KEY);
-          } catch (_err) { /* ignore */ }
-          showLoginScreen("انتهت صلاحية الجلسة أو تعذر التحقق من رمز الدخول.");
+          clearSessionStorageAuth();
+          showLoginScreen("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً.");
         }
       } else {
         showLoginScreen("");
