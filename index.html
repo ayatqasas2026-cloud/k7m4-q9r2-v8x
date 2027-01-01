@@ -52,6 +52,7 @@
       font-size: 15px;
       line-height: 1.6;
       overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -482,13 +483,10 @@
     }
 
     .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: relative;
+      z-index: 30;
       padding-top: env(safe-area-inset-top);
-      background-color: rgba(15, 15, 15, 0.94);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background-color: var(--bg);
       border-bottom: 1px solid var(--border);
     }
 
@@ -557,19 +555,28 @@
       }
     }
 
-    /* Navigation Tabs */
+    /* Navigation Tabs (Sticky Single Swipe Row) */
     .tabs-bar {
-      background-color: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(15, 15, 15, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
     }
 
     .tabs-inner {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+      padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
       display: flex;
+      flex-wrap: nowrap;
+      white-space: nowrap;
       gap: 6px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -580,18 +587,20 @@
 
     @media (min-width: 640px) {
       .tabs-inner {
-        padding: 10px max(24px, env(safe-area-inset-right)) 10px max(24px, env(safe-area-inset-left));
+        padding: 8px max(24px, env(safe-area-inset-right)) 8px max(24px, env(safe-area-inset-left));
         gap: 8px;
       }
     }
 
     .tab-btn {
-      min-height: 46px;
-      padding: 0 14px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      min-height: 44px;
+      padding: 0 12px;
       background-color: transparent;
       border: 1px solid transparent;
       color: var(--text-secondary);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       border-radius: var(--radius-sm);
     }
@@ -626,12 +635,12 @@
       width: 100%;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 16px max(16px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: 12px max(12px, env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     }
 
     @media (min-width: 640px) {
       .app-main {
-        padding: 20px max(24px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+        padding: 18px max(24px, env(safe-area-inset-right)) calc(68px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
       }
     }
 
@@ -2090,6 +2099,332 @@
         padding-right: 14px;
       }
     }
+
+    /* Collapsible Settings Accordions & Sticky Save */
+    .settings-accordion {
+      padding: 0;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .settings-accordion-head {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .settings-accordion-head::-webkit-details-marker {
+      display: none;
+    }
+
+    .settings-accordion-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .settings-accordion-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .settings-accordion-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .settings-accordion-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .settings-mini-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .settings-mini-thumb-logo {
+      object-fit: contain;
+      background-color: #F5F2EE;
+    }
+
+    .accordion-chevron {
+      width: 20px;
+      height: 20px;
+      color: var(--gold);
+      flex-shrink: 0;
+      transition: transform var(--transition);
+    }
+
+    details[open] > summary .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .settings-accordion-body {
+      padding: 4px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .settings-sticky-save {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      margin-top: 10px;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      background-color: rgba(15, 15, 15, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+    }
+
+    .settings-url-pill {
+      display: block;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* Compact Collapsible Product Cards */
+    #productsList.cards-grid {
+      gap: 8px;
+      align-items: start;
+    }
+
+    .product-accordion {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .product-row-head {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      min-height: 60px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .product-row-head::-webkit-details-marker {
+      display: none;
+    }
+
+    .product-thumb {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .product-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-thumb-fallback {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+      text-align: center;
+    }
+
+    .product-row-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .product-row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .product-code {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .product-row-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .product-row-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .product-row-price {
+      font-weight: 800;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      border: 1px solid transparent;
+    }
+
+    .mini-badge-red {
+      color: #FCA5A5;
+      background-color: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .mini-badge-gold {
+      color: var(--gold);
+      background-color: var(--gold-soft);
+      border-color: var(--gold-border);
+    }
+
+    .mini-badge-green {
+      color: #86EFAC;
+      background-color: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .mini-badge-muted {
+      color: var(--text-muted);
+      background-color: var(--bg);
+      border-color: var(--border);
+    }
+
+    .product-accordion-body {
+      border-top: 1px solid var(--border);
+    }
+
+    /* Compact Mobile Spacing */
+    @media (max-width: 639px) {
+      .section-head {
+        margin-bottom: 10px;
+        gap: 8px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .sync-bar {
+        padding: 8px 10px;
+        margin-bottom: 10px;
+      }
+      .toolbar {
+        margin-bottom: 8px;
+        gap: 8px;
+      }
+      .filter-strip {
+        margin-bottom: 10px;
+        gap: 6px;
+      }
+      .filter-btn {
+        min-height: 44px;
+        padding: 0 11px;
+        font-size: 12.5px;
+      }
+      .settings-accordion-head {
+        padding: 11px 12px;
+      }
+      .settings-accordion-body {
+        padding: 4px 12px 12px;
+      }
+      .product-accordion .product-body {
+        padding: 12px;
+      }
+    }
+
+    /* Scroll to top floating button (above sticky save bar) */
+    .scroll-top-btn {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      z-index: 35;
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background-color: rgba(23, 23, 23, 0.94);
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    .scroll-top-btn:hover,
+    .scroll-top-btn:focus-visible {
+      background-color: var(--gold-soft);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      outline: none;
+    }
   </style>
 </head>
 <body>
@@ -2377,9 +2712,10 @@
 
         <div id="productsFilterStrip" class="filter-strip" role="group" aria-label="فلاتر المنتجات السريعة">
           <button type="button" class="filter-btn active" data-prod-filter="all">الكل</button>
+          <button id="prodFilterNoImageBtn" type="button" class="filter-btn" data-prod-filter="noImage">بدون صورة</button>
+          <button id="prodFilterZeroPriceBtn" type="button" class="filter-btn" data-prod-filter="whatsapp">سعر 0</button>
           <button type="button" class="filter-btn" data-prod-filter="offers">العروض فقط</button>
           <button type="button" class="filter-btn" data-prod-filter="outOfStock">غير المتوفر</button>
-          <button id="prodFilterZeroPriceBtn" type="button" class="filter-btn" data-prod-filter="whatsapp">بدون سعر (0)</button>
         </div>
 
         <div id="productsList" class="cards-grid cards-grid-3"></div>
@@ -2509,168 +2845,242 @@
         </div>
 
         <form id="settingsForm" novalidate>
-          <article class="card">
-            <h3 class="section-title" style="font-size: 17px; margin-bottom: 14px;">بيانات المتجر</h3>
-            <div class="form-grid form-grid-2">
-              <div class="field">
-                <label for="settingStoreName">اسم المتجر (StoreName)</label>
-                <input id="settingStoreName" type="text" placeholder="Ana w Mama | أنا وماما" />
+          <!-- (أ) الهوية البصرية: الشعار والبانر -->
+          <details id="settingsAccordionBrand" class="card settings-accordion" open>
+            <summary class="settings-accordion-head">
+              <div class="settings-accordion-title-wrap">
+                <span class="settings-accordion-title">الهوية البصرية: الشعار والبانر</span>
+                <span class="settings-accordion-meta">
+                  <span id="logoAccordionStatus" class="mini-badge mini-badge-muted">الشعار: غير مرفوع</span>
+                  <span id="heroAccordionStatus" class="mini-badge mini-badge-muted">البانر: غير مرفوع</span>
+                </span>
               </div>
-              <div class="field">
-                <label for="settingStoreTagline">الشعار النصي (StoreTagline)</label>
-                <input id="settingStoreTagline" type="text" />
+              <div class="settings-accordion-thumbs" aria-hidden="true">
+                <img id="logoAccordionThumb" class="settings-mini-thumb settings-mini-thumb-logo hidden" alt="" referrerpolicy="no-referrer" />
+                <img id="heroAccordionThumb" class="settings-mini-thumb hidden" alt="" referrerpolicy="no-referrer" />
               </div>
-              <div class="field">
-                <label for="settingPhone">رقم الهاتف / واتساب (Phone)</label>
-                <input id="settingPhone" type="tel" class="ltr-input" placeholder="01xxxxxxxxx" />
-              </div>
-              <div class="field">
-                <label for="settingFacebookUrl">رابط فيسبوك (FacebookUrl)</label>
-                <input id="settingFacebookUrl" type="url" class="ltr-input" placeholder="https://facebook.com/..." />
-              </div>
-              <div class="field" style="grid-column: 1 / -1;">
-                <label for="settingAddress">العنوان (Address)</label>
-                <input id="settingAddress" type="text" placeholder="العاشر من رمضان، مجاورة 18" />
-              </div>
-              <div class="field" style="grid-column: 1 / -1;">
-                <label for="settingStoreMapUrl">رابط موقع المحل على خرائط جوجل (StoreMapUrl)</label>
-                <input id="settingStoreMapUrl" type="url" class="ltr-input" placeholder="https://maps.google.com/..." spellcheck="false" />
-                <div class="inline-url-actions">
-                  <button id="extractStoreCoordsBtn" type="button" class="btn-secondary btn-sm">استخراج الإحداثيات من الرابط</button>
-                  <a id="previewStoreMapLink" class="btn-link btn-ghost btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">معاينة المحل على الخرائط</a>
-                </div>
-              </div>
-              <div class="field">
-                <label for="settingStoreLat">خط العرض (StoreLat)</label>
-                <input id="settingStoreLat" type="number" step="any" min="-90" max="90" inputmode="decimal" class="ltr-input" placeholder="30.2994" />
-              </div>
-              <div class="field">
-                <label for="settingStoreLng">خط الطول (StoreLng)</label>
-                <input id="settingStoreLng" type="number" step="any" min="-180" max="180" inputmode="decimal" class="ltr-input" placeholder="31.7418" />
-              </div>
-              <div class="field" style="grid-column: 1 / -1;">
-                <label for="settingLogoUrl">رابط الشعار (LogoUrl)</label>
-                <input id="settingLogoUrl" type="url" class="ltr-input" placeholder="https://lh3.googleusercontent.com/d/..." spellcheck="false" />
-                <div class="brand-upload-card">
-                  <div class="brand-logo-row">
-                    <div id="logoPreviewWrap" class="brand-preview-logo">
-                      <img id="logoPreviewImg" alt="معاينة شعار المتجر" referrerpolicy="no-referrer" class="hidden" />
-                      <div id="logoPreviewFallback" class="brand-preview-fallback" aria-hidden="true">A&amp;M<br />افتراضي</div>
-                    </div>
-                    <div class="brand-logo-meta">
-                      <span class="field-hint" style="margin: 0;">يفضّل شعار مربع 512×512 (PNG أو WebP) — يُضغط تلقائياً لسرعة الرفع</span>
-                      <div class="brand-upload-actions">
-                        <button id="logoGalleryBtn" type="button" class="btn-secondary btn-sm">رفع من الاستوديو</button>
-                        <button id="logoCameraBtn" type="button" class="btn-secondary btn-sm">التقاط بالكاميرا</button>
-                        <button id="logoRemoveBtn" type="button" class="btn-ghost btn-sm">إزالة / افتراضي</button>
+              <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="settings-accordion-body">
+              <div class="form-grid form-grid-2">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="settingLogoUrl">رابط الشعار (LogoUrl)</label>
+                  <input id="settingLogoUrl" type="url" class="ltr-input" placeholder="https://lh3.googleusercontent.com/d/..." spellcheck="false" />
+                  <div class="brand-upload-card">
+                    <div class="brand-logo-row">
+                      <div id="logoPreviewWrap" class="brand-preview-logo">
+                        <img id="logoPreviewImg" alt="معاينة شعار المتجر" referrerpolicy="no-referrer" class="hidden" />
+                        <div id="logoPreviewFallback" class="brand-preview-fallback" aria-hidden="true">A&amp;M<br />افتراضي</div>
                       </div>
-                      <input id="logoGalleryInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
-                      <input id="logoCameraInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
-                      <div id="logoUploadStatus" class="brand-upload-status"></div>
+                      <div class="brand-logo-meta">
+                        <span class="field-hint" style="margin: 0;">يفضّل شعار مربع 512×512 (PNG أو WebP) — يُضغط تلقائياً لسرعة الرفع</span>
+                        <div class="brand-upload-actions">
+                          <button id="logoGalleryBtn" type="button" class="btn-secondary btn-sm">رفع من الاستوديو</button>
+                          <button id="logoCameraBtn" type="button" class="btn-secondary btn-sm">التقاط بالكاميرا</button>
+                          <button id="logoRemoveBtn" type="button" class="btn-ghost btn-sm">إزالة / افتراضي</button>
+                        </div>
+                        <input id="logoGalleryInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                        <input id="logoCameraInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
+                        <div id="logoUploadStatus" class="brand-upload-status"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="field" style="grid-column: 1 / -1;">
-                <label for="settingHeroBannerUrl">رابط صورة الغلاف / البانر الرئيسي (HeroBannerUrl)</label>
-                <input id="settingHeroBannerUrl" type="url" class="ltr-input" placeholder="https://lh3.googleusercontent.com/d/..." spellcheck="false" />
-                <div class="brand-upload-card">
-                  <div id="heroPreviewWrap" class="brand-preview-hero">
-                    <img id="heroPreviewImg" alt="معاينة صورة الغلاف" referrerpolicy="no-referrer" class="hidden" />
-                    <div id="heroPreviewFallback" class="brand-preview-fallback" aria-hidden="true">لا توجد صورة بانر حالياً (الواجهة الافتراضية)</div>
+                <div class="field" style="grid-column: 1 / -1; margin-bottom: 0;">
+                  <label for="settingHeroBannerUrl">رابط صورة الغلاف / البانر الرئيسي (HeroBannerUrl)</label>
+                  <input id="settingHeroBannerUrl" type="url" class="ltr-input" placeholder="https://lh3.googleusercontent.com/d/..." spellcheck="false" />
+                  <div class="brand-upload-card">
+                    <div id="heroPreviewWrap" class="brand-preview-hero">
+                      <img id="heroPreviewImg" alt="معاينة صورة الغلاف" referrerpolicy="no-referrer" class="hidden" />
+                      <div id="heroPreviewFallback" class="brand-preview-fallback" aria-hidden="true">لا توجد صورة بانر حالياً (الواجهة الافتراضية)</div>
+                    </div>
+                    <span class="field-hint" style="margin: 0;">يفضّل صورة أفقية عريضة (مثل 1400×600) — تُضغط تلقائياً لسرعة الرفع</span>
+                    <div class="brand-upload-actions">
+                      <button id="heroGalleryBtn" type="button" class="btn-secondary btn-sm">رفع من الاستوديو</button>
+                      <button id="heroCameraBtn" type="button" class="btn-secondary btn-sm">التقاط بالكاميرا</button>
+                      <button id="heroRemoveBtn" type="button" class="btn-ghost btn-sm">إزالة / افتراضي</button>
+                    </div>
+                    <input id="heroGalleryInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                    <input id="heroCameraInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
+                    <div id="heroUploadStatus" class="brand-upload-status"></div>
                   </div>
-                  <span class="field-hint" style="margin: 0;">يفضّل صورة أفقية عريضة (مثل 1280×560) — تُضغط تلقائياً لسرعة الرفع</span>
-                  <div class="brand-upload-actions">
-                    <button id="heroGalleryBtn" type="button" class="btn-secondary btn-sm">رفع من الاستوديو</button>
-                    <button id="heroCameraBtn" type="button" class="btn-secondary btn-sm">التقاط بالكاميرا</button>
-                    <button id="heroRemoveBtn" type="button" class="btn-ghost btn-sm">إزالة / افتراضي</button>
-                  </div>
-                  <input id="heroGalleryInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
-                  <input id="heroCameraInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
-                  <div id="heroUploadStatus" class="brand-upload-status"></div>
                 </div>
               </div>
             </div>
+          </details>
 
-            <div class="divider"></div>
-
-            <div class="switch-row">
-              <div class="switch-text">
-                <div class="switch-title">إخفاء المنتجات غير المتوفرة</div>
-                <div class="switch-desc">HideOutOfStock — إخفاء الأصناف غير المتاحة تلقائياً من واجهة المتجر</div>
+          <!-- (ب) بيانات المتجر والتواصل -->
+          <details id="settingsAccordionStore" class="card settings-accordion">
+            <summary class="settings-accordion-head">
+              <div class="settings-accordion-title-wrap">
+                <span class="settings-accordion-title">بيانات المتجر والتواصل</span>
+                <span class="settings-accordion-meta">
+                  <span id="storeAccordionStatus">الاسم، الهاتف، العنوان، فيسبوك، الخريطة</span>
+                </span>
               </div>
-              <label class="switch" aria-label="إخفاء المنتجات غير المتوفرة">
-                <input id="settingHideOutOfStock" type="checkbox" />
-                <span class="switch-track"><span class="switch-thumb"></span></span>
-              </label>
-            </div>
-          </article>
-
-          <article class="card space-top">
-            <h3 class="section-title" style="font-size: 17px; margin-bottom: 6px;">المفاتيح السرية (آمن)</h3>
-            <p class="section-subtitle" style="margin-bottom: 10px;">
-              القيم السرية الخام لا تصل إلى المتصفح أبداً. اترك أي حقل فارغاً للاحتفاظ بالقيمة الحالية.
-            </p>
-
-            <div class="secret-item">
-              <div class="secret-head">
-                <label for="settingGeminiApiKey" class="field-label" style="color: var(--text); font-weight: 700;">مفتاح Gemini API (GeminiApiKey)</label>
-                <span id="statusGeminiKey" class="status-text status-muted">—</span>
-              </div>
-              <div class="secret-controls">
-                <input
-                  id="settingGeminiApiKey"
-                  type="password"
-                  class="ltr-input"
-                  autocomplete="new-password"
-                  placeholder="أدخل مفتاحاً جديداً فقط عند التحديث"
-                />
-                <button id="clearGeminiKeyBtn" type="button" class="btn-danger btn-sm hidden">
-                  مسح مفتاح Gemini
-                </button>
-              </div>
-            </div>
-
-            <div class="secret-item">
-              <div class="secret-head">
-                <label for="settingImgbbApiKey" class="field-label" style="color: var(--text); font-weight: 700;">مفتاح ImgBB اختياري (قديم)</label>
-                <span id="statusImgbbKey" class="status-text status-muted">—</span>
-              </div>
-              <span class="field-hint" style="display: block; margin-bottom: 6px;">الرفع الحالي يتم مباشرة إلى Google Drive بدون الحاجة إلى مفتاح ImgBB.</span>
-              <div class="secret-controls">
-                <input
-                  id="settingImgbbApiKey"
-                  type="password"
-                  class="ltr-input"
-                  autocomplete="new-password"
-                  placeholder="اختياري فقط للتوافق القديم"
-                />
-                <button id="clearImgbbKeyBtn" type="button" class="btn-danger btn-sm hidden">
-                  مسح مفتاح ImgBB
-                </button>
+              <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="settings-accordion-body">
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="settingStoreName">اسم المتجر (StoreName)</label>
+                  <input id="settingStoreName" type="text" placeholder="Ana w Mama | أنا وماما" />
+                </div>
+                <div class="field">
+                  <label for="settingStoreTagline">الشعار النصي (StoreTagline)</label>
+                  <input id="settingStoreTagline" type="text" />
+                </div>
+                <div class="field">
+                  <label for="settingPhone">رقم الهاتف / واتساب (Phone)</label>
+                  <input id="settingPhone" type="tel" class="ltr-input" placeholder="01xxxxxxxxx" />
+                </div>
+                <div class="field">
+                  <label for="settingFacebookUrl">رابط فيسبوك (FacebookUrl)</label>
+                  <input id="settingFacebookUrl" type="url" class="ltr-input" placeholder="https://facebook.com/..." />
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="settingAddress">العنوان (Address)</label>
+                  <input id="settingAddress" type="text" placeholder="العاشر من رمضان، مجاورة 18" />
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="settingStoreMapUrl">رابط موقع المحل على خرائط جوجل (StoreMapUrl)</label>
+                  <input id="settingStoreMapUrl" type="url" class="ltr-input" placeholder="https://maps.google.com/..." spellcheck="false" />
+                  <div class="inline-url-actions">
+                    <button id="extractStoreCoordsBtn" type="button" class="btn-secondary btn-sm">استخراج الإحداثيات من الرابط</button>
+                    <a id="previewStoreMapLink" class="btn-link btn-ghost btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">معاينة المحل على الخرائط</a>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="settingStoreLat">خط العرض (StoreLat)</label>
+                  <input id="settingStoreLat" type="number" step="any" min="-90" max="90" inputmode="decimal" class="ltr-input" placeholder="30.2994" />
+                </div>
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="settingStoreLng">خط الطول (StoreLng)</label>
+                  <input id="settingStoreLng" type="number" step="any" min="-180" max="180" inputmode="decimal" class="ltr-input" placeholder="31.7418" />
+                </div>
               </div>
             </div>
+          </details>
 
-            <div class="secret-item">
-              <div class="secret-head">
-                <label for="settingAdminPin" class="field-label" style="color: var(--text); font-weight: 700;">رمز دخول لوحة التحكم (AdminPin)</label>
-                <span id="statusAdminPin" class="status-text status-muted">—</span>
+          <!-- (ج) خيارات العرض والولاء -->
+          <details id="settingsAccordionDisplay" class="card settings-accordion">
+            <summary class="settings-accordion-head">
+              <div class="settings-accordion-title-wrap">
+                <span class="settings-accordion-title">خيارات العرض والولاء</span>
+                <span class="settings-accordion-meta">
+                  <span id="displayAccordionStatus">إخفاء غير المتوفر وبرنامج النقاط</span>
+                </span>
               </div>
-              <div class="secret-controls">
-                <input
-                  id="settingAdminPin"
-                  type="password"
-                  class="ltr-input"
-                  autocomplete="new-password"
-                  placeholder="أدخل رمزاً جديداً من 6 خانات على الأقل"
-                />
+              <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="settings-accordion-body">
+              <div class="switch-row">
+                <div class="switch-text">
+                  <div class="switch-title">إخفاء المنتجات غير المتوفرة</div>
+                  <div class="switch-desc">HideOutOfStock — إخفاء الأصناف غير المتاحة تلقائياً من واجهة المتجر</div>
+                </div>
+                <label class="switch" aria-label="إخفاء المنتجات غير المتوفرة">
+                  <input id="settingHideOutOfStock" type="checkbox" />
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
               </div>
-              <span class="field-hint">يشترط 6 خانات على الأقل، وتجنب الرموز السهلة أو المتكررة.</span>
+              <div class="divider"></div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <span class="field-hint" style="margin: 0;">قواعد نقاط الولاء وحماية الربح وأرصدة العملاء في تبويب «الولاء والربح».</span>
+                <button id="settingsGoLoyaltyBtn" type="button" class="btn-secondary btn-sm">فتح الولاء والربح</button>
+              </div>
             </div>
-          </article>
+          </details>
 
-          <div class="form-actions">
-            <button id="saveSettingsBtn" type="submit" class="btn-primary">حفظ الإعدادات</button>
+          <!-- (د) إعدادات متقدمة ورابط السيرفر -->
+          <details id="settingsAccordionAdvanced" class="card settings-accordion">
+            <summary class="settings-accordion-head">
+              <div class="settings-accordion-title-wrap">
+                <span class="settings-accordion-title">إعدادات متقدمة ورابط السيرفر</span>
+                <span class="settings-accordion-meta">
+                  <span>المفاتيح السرية، رمز الدخول، ورابط Google Apps Script</span>
+                </span>
+              </div>
+              <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="settings-accordion-body">
+              <p class="section-subtitle" style="margin-bottom: 10px;">
+                القيم السرية الخام لا تصل إلى المتصفح أبداً. اترك أي حقل فارغاً للاحتفاظ بالقيمة الحالية.
+              </p>
+
+              <div class="field">
+                <span class="field-label">رابط السيرفر النشط (Google Apps Script)</span>
+                <span id="settingsActiveScriptUrlLabel" class="settings-url-pill">—</span>
+              </div>
+
+              <div class="secret-item">
+                <div class="secret-head">
+                  <label for="settingGeminiApiKey" class="field-label" style="color: var(--text); font-weight: 700;">مفتاح Gemini API (GeminiApiKey)</label>
+                  <span id="statusGeminiKey" class="status-text status-muted">—</span>
+                </div>
+                <div class="secret-controls">
+                  <input
+                    id="settingGeminiApiKey"
+                    type="password"
+                    class="ltr-input"
+                    autocomplete="new-password"
+                    placeholder="أدخل مفتاحاً جديداً فقط عند التحديث"
+                  />
+                  <button id="clearGeminiKeyBtn" type="button" class="btn-danger btn-sm hidden">
+                    مسح مفتاح Gemini
+                  </button>
+                </div>
+              </div>
+
+              <div class="secret-item">
+                <div class="secret-head">
+                  <label for="settingImgbbApiKey" class="field-label" style="color: var(--text); font-weight: 700;">مفتاح ImgBB اختياري (قديم)</label>
+                  <span id="statusImgbbKey" class="status-text status-muted">—</span>
+                </div>
+                <span class="field-hint" style="display: block; margin-bottom: 6px;">الرفع الحالي يتم مباشرة إلى Google Drive بدون الحاجة إلى مفتاح ImgBB.</span>
+                <div class="secret-controls">
+                  <input
+                    id="settingImgbbApiKey"
+                    type="password"
+                    class="ltr-input"
+                    autocomplete="new-password"
+                    placeholder="اختياري فقط للتوافق القديم"
+                  />
+                  <button id="clearImgbbKeyBtn" type="button" class="btn-danger btn-sm hidden">
+                    مسح مفتاح ImgBB
+                  </button>
+                </div>
+              </div>
+
+              <div class="secret-item">
+                <div class="secret-head">
+                  <label for="settingAdminPin" class="field-label" style="color: var(--text); font-weight: 700;">رمز دخول لوحة التحكم (AdminPin)</label>
+                  <span id="statusAdminPin" class="status-text status-muted">—</span>
+                </div>
+                <div class="secret-controls">
+                  <input
+                    id="settingAdminPin"
+                    type="password"
+                    class="ltr-input"
+                    autocomplete="new-password"
+                    placeholder="أدخل رمزاً جديداً من 6 خانات على الأقل"
+                  />
+                </div>
+                <span class="field-hint">يشترط 6 خانات على الأقل، وتجنب الرموز السهلة أو المتكررة.</span>
+              </div>
+            </div>
+          </details>
+
+          <div class="settings-sticky-save">
+            <button id="saveSettingsBtn" type="submit" class="btn-primary btn-block">حفظ الإعدادات</button>
           </div>
         </form>
       </section>
@@ -2838,6 +3248,9 @@
     </div>
   </div>
 
+  <!-- Back to top button (visible only after scrolling > 300px inside dashboard) -->
+  <button id="scrollTopBtn" type="button" class="scroll-top-btn hidden" aria-label="الرجوع للأعلى" title="الرجوع للأعلى">↑</button>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
@@ -2907,6 +3320,7 @@
       productSearch: "",
       productCategoryFilter: "all",
       productQuickFilter: "all",
+      expandedProductIds: {},
       loyaltySearch: "",
       busy: false,
       isUploadingImage: false,
@@ -4102,6 +4516,7 @@
       state.productSearch = "";
       state.productCategoryFilter = "all";
       state.productQuickFilter = "all";
+      state.expandedProductIds = {};
       state.loyaltySearch = "";
       state.activeTab = "overview";
       clearLoginLockout();
@@ -4129,7 +4544,8 @@
       showToast("تم قفل اللوحة ومسح الجلسة من الذاكرة.", "info");
     }
 
-    function switchTab(tabName) {
+    function switchTab(tabName, options) {
+      const opts = options || {};
       state.activeTab = tabName;
       const map = {
         overview: "tabOverview",
@@ -4146,7 +4562,26 @@
         const isActive = btn.getAttribute("data-tab") === tabName;
         btn.classList.toggle("active", isActive);
         btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        if (isActive && typeof btn.scrollIntoView === "function" && opts.scroll !== false) {
+          try { btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); } catch (_e) { /* ignore */ }
+        }
       });
+      if (opts.scroll !== false && typeof window.scrollTo === "function") {
+        try {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (_err) {
+          window.scrollTo(0, 0);
+        }
+      }
+      updateScrollTopBtnVisibility_();
+    }
+
+    function updateScrollTopBtnVisibility_() {
+      const btn = $("scrollTopBtn");
+      if (!btn) return;
+      const dashVisible = $("dashboardView") && !$("dashboardView").classList.contains("hidden");
+      const show = Boolean(dashVisible && (window.scrollY || window.pageYOffset || 0) > 300);
+      btn.classList.toggle("hidden", !show);
     }
 
     function updateLoginUrlNotice() {
@@ -4572,6 +5007,10 @@
       const isZero = v.ok && toPiasters(v.price) === 0;
       card.classList.toggle("is-dirty", dirty);
       card.classList.toggle("is-zero-price", isZero);
+      const dirtyBadge = card.querySelector(".js-dirty-badge");
+      if (dirtyBadge) dirtyBadge.classList.toggle("hidden", !dirty);
+      const zeroBadge = card.querySelector(".js-zero-badge");
+      if (zeroBadge) zeroBadge.classList.toggle("hidden", !isZero);
       const warnWrap = card.querySelector(".quick-warn-slot");
       if (warnWrap) {
         warnWrap.innerHTML = buildQuickWarningHtml(draft.price, draft.oldPrice);
@@ -4611,6 +5050,7 @@
         if (quickFilter === "offers" && !p.isOffer) return false;
         if (quickFilter === "outOfStock" && p.inStock) return false;
         if (quickFilter === "whatsapp" && toPiasters(p.price) !== 0) return false;
+        if (quickFilter === "noImage" && sanitizeUrl(p.imageUrl)) return false;
         if (!query) return true;
         return (
           p.name.toLowerCase().includes(query) ||
@@ -4621,7 +5061,7 @@
       });
 
       $("productsSubtitle").textContent =
-        "عرض " + formatInt(filtered.length) + " من أصل " + formatInt(state.products.length) + " صنف";
+        "عرض " + formatInt(filtered.length) + " من أصل " + formatInt(state.products.length) + " صنف — اضغط على المنتج لفتحه";
 
       const container = $("productsList");
       if (filtered.length === 0) {
@@ -4648,80 +5088,108 @@
         const savingThis = Boolean(state.savingQuickIds[p.id]);
         const v = validateQuickValues(draft.price, draft.oldPrice);
         const isZeroEffective = v.ok && toPiasters(v.price) === 0;
+        const isOpen = Boolean(state.expandedProductIds[p.id]);
         const priceInputId = "qp-" + idx;
         const oldPriceInputId = "qop-" + idx;
+
+        const thumbHtml = safeImg
+          ? '<img src="' + escapeHtml(safeImg) + '" alt="' + escapeHtml(p.name) + '" loading="lazy" referrerpolicy="no-referrer" />'
+          : '<span class="product-thumb-fallback">A&amp;M</span>';
 
         const mediaHtml = safeImg
           ? '<img src="' + escapeHtml(safeImg) + '" alt="' + escapeHtml(p.name) + '" loading="lazy" referrerpolicy="no-referrer" data-fallback-name="' + escapeHtml(p.name) + '" />'
           : '<div class="media-fallback"><strong>A&amp;M</strong><span>بدون صورة</span></div>';
 
-        const cardClasses = ["card", "product-card"];
+        const cardClasses = ["card", "product-card", "product-accordion"];
         if (dirty) cardClasses.push("is-dirty");
         if (isZeroEffective) cardClasses.push("is-zero-price");
 
         return (
-          '<article class="' + cardClasses.join(" ") + '" data-product-id="' + escapeHtml(p.id) + '">' +
-            '<div class="product-media">' + mediaHtml + '</div>' +
-            '<div class="product-body">' +
-              '<div class="meta-line">' +
-                '<span>' + escapeHtml(p.category || "بدون قسم") + '</span>' +
-                '<span class="meta-sep">·</span>' +
-                '<span class="num">#' + escapeHtml(p.id || "—") + '</span>' +
-              '</div>' +
-              '<h3 class="product-title">' + escapeHtml(p.name) + '</h3>' +
-              '<div class="meta-line">' +
-                '<span class="status-text ' + (p.inStock ? "status-green" : "status-red") + '">' + (p.inStock ? "متوفر" : "غير متوفر") + '</span>' +
-                (p.isOffer ? '<span class="meta-sep">·</span><span class="status-text status-gold">عرض خاص</span>' : '') +
-              '</div>' +
-              (p.description ? '<p class="product-desc">' + escapeHtml(p.description) + '</p>' : '') +
-              '<div class="price-block">' +
-                (priceP > 0
-                  ? '<span class="price-now">' + escapeHtml(formatEgpFromPiasters(priceP)) + '</span>'
-                  : '<span class="price-now" style="font-size: 15px; color: var(--red);">بدون سعر (0)</span>') +
-                (oldPriceP > 0 && oldPriceP > priceP
-                  ? '<span class="price-old">' + escapeHtml(formatEgpFromPiasters(oldPriceP)) + '</span>'
-                  : '') +
-                (discountPct > 0
-                  ? '<span class="discount-label">خصم ' + escapeHtml(formatInt(discountPct)) + '%</span>'
-                  : '') +
-              '</div>' +
-
-              '<div class="quick-edit-box">' +
-                '<div class="quick-edit-grid">' +
-                  '<div class="quick-edit-field">' +
-                    '<label for="' + escapeHtml(priceInputId) + '">السعر (ج.م)</label>' +
-                    '<input id="' + escapeHtml(priceInputId) + '" type="number" step="0.01" min="0" inputmode="decimal" class="quick-input-price" data-product-id="' + escapeHtml(p.id) + '" value="' + escapeHtml(draft.price) + '" />' +
-                  '</div>' +
-                  '<div class="quick-edit-field">' +
-                    '<label for="' + escapeHtml(oldPriceInputId) + '">قبل الخصم (ج.م)</label>' +
-                    '<input id="' + escapeHtml(oldPriceInputId) + '" type="number" step="0.01" min="0" inputmode="decimal" class="quick-input-old-price" data-product-id="' + escapeHtml(p.id) + '" value="' + escapeHtml(draft.oldPrice) + '" />' +
-                  '</div>' +
+          '<details class="' + cardClasses.join(" ") + '" data-product-id="' + escapeHtml(p.id) + '"' + (isOpen ? " open" : "") + '>' +
+            '<summary class="product-row-head">' +
+              '<div class="product-thumb">' + thumbHtml + '</div>' +
+              '<div class="product-row-info">' +
+                '<div class="product-row-title-line">' +
+                  '<span class="product-code">#' + escapeHtml(p.id || "—") + '</span>' +
+                  '<span class="product-row-name">' + escapeHtml(p.name) + '</span>' +
                 '</div>' +
-                '<div class="quick-toggles">' +
-                  '<label class="quick-toggle">' +
-                    '<input type="checkbox" class="quick-input-stock" data-product-id="' + escapeHtml(p.id) + '"' + (draft.inStock ? " checked" : "") + ' />' +
-                    '<span>متوفر</span>' +
-                  '</label>' +
-                  '<label class="quick-toggle">' +
-                    '<input type="checkbox" class="quick-input-offer" data-product-id="' + escapeHtml(p.id) + '"' + (draft.isOffer ? " checked" : "") + ' />' +
-                    '<span>عرض خاص</span>' +
-                  '</label>' +
+                '<div class="product-row-meta">' +
+                  (priceP > 0
+                    ? '<span class="product-row-price">' + escapeHtml(formatEgpFromPiasters(priceP)) + '</span>'
+                    : '') +
+                  '<span class="mini-badge mini-badge-red js-zero-badge' + (isZeroEffective ? "" : " hidden") + '">سعر 0</span>' +
+                  (!safeImg ? '<span class="mini-badge mini-badge-gold">بدون صورة</span>' : '') +
+                  (!p.inStock ? '<span class="mini-badge mini-badge-muted">غير متوفر</span>' : '') +
+                  '<span class="mini-badge mini-badge-gold js-dirty-badge' + (dirty ? "" : " hidden") + '">غير محفوظ *</span>' +
                 '</div>' +
-                '<div class="quick-warn-slot">' + buildQuickWarningHtml(draft.price, draft.oldPrice) + '</div>' +
-                '<button type="button" class="btn-sm btn-block btn-quick-save ' + (dirty ? "btn-primary" : "btn-secondary") + '" data-product-id="' + escapeHtml(p.id) + '"' + ((savingThis || !v.ok || state.batchSavingQuick) ? " disabled" : "") + '>' +
-                  (savingThis ? "جاري الحفظ..." : (dirty ? "حفظ فوري *" : "حفظ فوري")) +
-                '</button>' +
               '</div>' +
+              '<svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<polyline points="6 9 12 15 18 9"></polyline>' +
+              '</svg>' +
+            '</summary>' +
+            '<div class="product-accordion-body">' +
+              '<div class="product-media">' + mediaHtml + '</div>' +
+              '<div class="product-body">' +
+                '<div class="meta-line">' +
+                  '<span>' + escapeHtml(p.category || "بدون قسم") + '</span>' +
+                  '<span class="meta-sep">·</span>' +
+                  '<span class="num">#' + escapeHtml(p.id || "—") + '</span>' +
+                '</div>' +
+                '<h3 class="product-title">' + escapeHtml(p.name) + '</h3>' +
+                '<div class="meta-line">' +
+                  '<span class="status-text ' + (p.inStock ? "status-green" : "status-red") + '">' + (p.inStock ? "متوفر" : "غير متوفر") + '</span>' +
+                  (p.isOffer ? '<span class="meta-sep">·</span><span class="status-text status-gold">عرض خاص</span>' : '') +
+                '</div>' +
+                (p.description ? '<p class="product-desc">' + escapeHtml(p.description) + '</p>' : '') +
+                '<div class="price-block">' +
+                  (priceP > 0
+                    ? '<span class="price-now">' + escapeHtml(formatEgpFromPiasters(priceP)) + '</span>'
+                    : '<span class="price-now" style="font-size: 15px; color: var(--red);">بدون سعر (0)</span>') +
+                  (oldPriceP > 0 && oldPriceP > priceP
+                    ? '<span class="price-old">' + escapeHtml(formatEgpFromPiasters(oldPriceP)) + '</span>'
+                    : '') +
+                  (discountPct > 0
+                    ? '<span class="discount-label">خصم ' + escapeHtml(formatInt(discountPct)) + '%</span>'
+                    : '') +
+                '</div>' +
 
-              '<div class="product-actions">' +
-                '<button type="button" class="btn-secondary btn-sm btn-edit-product" data-product-id="' + escapeHtml(p.id) + '">تعديل</button>' +
-                '<button type="button" class="btn-danger btn-sm btn-delete-product" data-product-id="' + escapeHtml(p.id) + '">حذف</button>' +
-                '<button type="button" class="' + (p.inStock ? "btn-secondary" : "btn-success") + ' btn-sm btn-toggle-stock" data-product-id="' + escapeHtml(p.id) + '">' +
-                  (p.inStock ? "تحويل لغير متوفر" : "تحويل لمتوفر") +
-                '</button>' +
+                '<div class="quick-edit-box">' +
+                  '<div class="quick-edit-grid">' +
+                    '<div class="quick-edit-field">' +
+                      '<label for="' + escapeHtml(priceInputId) + '">السعر (ج.م)</label>' +
+                      '<input id="' + escapeHtml(priceInputId) + '" type="number" step="0.01" min="0" inputmode="decimal" class="quick-input-price" data-product-id="' + escapeHtml(p.id) + '" value="' + escapeHtml(draft.price) + '" />' +
+                    '</div>' +
+                    '<div class="quick-edit-field">' +
+                      '<label for="' + escapeHtml(oldPriceInputId) + '">قبل الخصم (ج.م)</label>' +
+                      '<input id="' + escapeHtml(oldPriceInputId) + '" type="number" step="0.01" min="0" inputmode="decimal" class="quick-input-old-price" data-product-id="' + escapeHtml(p.id) + '" value="' + escapeHtml(draft.oldPrice) + '" />' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="quick-toggles">' +
+                    '<label class="quick-toggle">' +
+                      '<input type="checkbox" class="quick-input-stock" data-product-id="' + escapeHtml(p.id) + '"' + (draft.inStock ? " checked" : "") + ' />' +
+                      '<span>متوفر</span>' +
+                    '</label>' +
+                    '<label class="quick-toggle">' +
+                      '<input type="checkbox" class="quick-input-offer" data-product-id="' + escapeHtml(p.id) + '"' + (draft.isOffer ? " checked" : "") + ' />' +
+                      '<span>عرض خاص</span>' +
+                    '</label>' +
+                  '</div>' +
+                  '<div class="quick-warn-slot">' + buildQuickWarningHtml(draft.price, draft.oldPrice) + '</div>' +
+                  '<button type="button" class="btn-sm btn-block btn-quick-save ' + (dirty ? "btn-primary" : "btn-secondary") + '" data-product-id="' + escapeHtml(p.id) + '"' + ((savingThis || !v.ok || state.batchSavingQuick) ? " disabled" : "") + '>' +
+                    (savingThis ? "جاري الحفظ..." : (dirty ? "حفظ فوري *" : "حفظ فوري")) +
+                  '</button>' +
+                '</div>' +
+
+                '<div class="product-actions">' +
+                  '<button type="button" class="btn-secondary btn-sm btn-edit-product" data-product-id="' + escapeHtml(p.id) + '">تعديل كامل وصورة</button>' +
+                  '<button type="button" class="btn-danger btn-sm btn-delete-product" data-product-id="' + escapeHtml(p.id) + '">حذف</button>' +
+                  '<button type="button" class="' + (p.inStock ? "btn-secondary" : "btn-success") + ' btn-sm btn-toggle-stock" data-product-id="' + escapeHtml(p.id) + '">' +
+                    (p.inStock ? "تحويل لغير متوفر" : "تحويل لمتوفر") +
+                  '</button>' +
+                '</div>' +
               '</div>' +
             '</div>' +
-          '</article>'
+          '</details>'
         );
       }).join("");
     }
@@ -4855,28 +5323,75 @@
       }).join("");
     }
 
+    function formatByteSize_(bytes) {
+      const n = Number(bytes || 0);
+      if (!Number.isFinite(n) || n <= 0) return "0 KB";
+      if (n >= 1024 * 1024) {
+        return (n / (1024 * 1024)).toFixed(1) + " MB";
+      }
+      return Math.max(1, Math.round(n / 1024)) + " KB";
+    }
+
+    function updateSettingsAccordionBadges_() {
+      const logoSafe = safeUrl($("settingLogoUrl") ? $("settingLogoUrl").value : "", { httpsOnly: true });
+      const heroSafe = safeUrl($("settingHeroBannerUrl") ? $("settingHeroBannerUrl").value : "", { httpsOnly: true });
+      const logoStatus = $("logoAccordionStatus");
+      const heroStatus = $("heroAccordionStatus");
+      const logoThumb = $("logoAccordionThumb");
+      const heroThumb = $("heroAccordionThumb");
+
+      if (logoStatus) {
+        logoStatus.textContent = logoSafe ? "الشعار: ✓ مرفوع" : "الشعار: غير مرفوع";
+        logoStatus.className = "mini-badge " + (logoSafe ? "mini-badge-green" : "mini-badge-muted");
+      }
+      if (heroStatus) {
+        heroStatus.textContent = heroSafe ? "البانر: ✓ مرفوع" : "البانر: غير مرفوع";
+        heroStatus.className = "mini-badge " + (heroSafe ? "mini-badge-green" : "mini-badge-muted");
+      }
+      if (logoThumb) {
+        if (logoSafe) { logoThumb.src = logoSafe; logoThumb.classList.remove("hidden"); }
+        else { logoThumb.removeAttribute("src"); logoThumb.classList.add("hidden"); }
+      }
+      if (heroThumb) {
+        if (heroSafe) { heroThumb.src = heroSafe; heroThumb.classList.remove("hidden"); }
+        else { heroThumb.removeAttribute("src"); heroThumb.classList.add("hidden"); }
+      }
+      const displayStatus = $("displayAccordionStatus");
+      if (displayStatus && $("settingHideOutOfStock")) {
+        displayStatus.textContent = $("settingHideOutOfStock").checked
+          ? "إخفاء غير المتوفر: مفعّل"
+          : "إخفاء غير المتوفر: غير مفعّل";
+      }
+      const urlLabel = $("settingsActiveScriptUrlLabel");
+      if (urlLabel) {
+        urlLabel.textContent = getActiveScriptUrl() || "غير مضبوط";
+      }
+    }
+
     function updateSettingsImagePreview(inputId, wrapId, imgId) {
       const safe = safeUrl($(inputId).value, { httpsOnly: true });
       const wrap = $(wrapId);
       const img = $(imgId);
       const fallbackId = imgId === "logoPreviewImg" ? "logoPreviewFallback" : (imgId === "heroPreviewImg" ? "heroPreviewFallback" : "");
       const fb = fallbackId ? $(fallbackId) : null;
-      if (!img || !wrap) return;
-      if (safe) {
-        img.src = safe;
-        img.classList.remove("hidden");
-        wrap.classList.remove("hidden");
-        if (fb) fb.classList.add("hidden");
-      } else {
-        img.removeAttribute("src");
-        img.classList.add("hidden");
-        if (fb) {
-          fb.classList.remove("hidden");
+      if (img && wrap) {
+        if (safe) {
+          img.src = safe;
+          img.classList.remove("hidden");
           wrap.classList.remove("hidden");
+          if (fb) fb.classList.add("hidden");
         } else {
-          wrap.classList.add("hidden");
+          img.removeAttribute("src");
+          img.classList.add("hidden");
+          if (fb) {
+            fb.classList.remove("hidden");
+            wrap.classList.remove("hidden");
+          } else {
+            wrap.classList.add("hidden");
+          }
         }
       }
+      updateSettingsAccordionBadges_();
     }
 
     function revokeBrandPreviewObjectUrl(kind) {
@@ -4937,19 +5452,67 @@
       return false;
     }
 
-    async function compressBrandImageToPayload(file, kind) {
-      const isLogo = kind === "logo";
-      const MAX_RAW_BYTES = 15 * 1024 * 1024;
-      if (!isAllowedBrandImageFile(file)) {
-        throw new Error("يُقبل فقط ملفات JPG أو PNG أو WebP (ممنوع SVG أو HTML أو الصيغ الأخرى).");
+    // Unified Smart Image Compression Engine (logo / hero / product)
+    const IMAGE_UPLOAD_PRESETS = {
+      logo: {
+        dimMode: "longest",
+        steps: [
+          { dim: 512, q: 0.85 },
+          { dim: 384, q: 0.72 },
+          { dim: 300, q: 0.60 }
+        ],
+        preserveAlpha: true,
+        brandOnly: true,
+        maxRawBytes: 15 * 1024 * 1024,
+        targetBytes: 900 * 1024
+      },
+      hero: {
+        dimMode: "width",
+        steps: [
+          { dim: 1400, q: 0.80 },
+          { dim: 1120, q: 0.68 },
+          { dim: 900, q: 0.56 }
+        ],
+        preserveAlpha: false,
+        brandOnly: true,
+        maxRawBytes: 15 * 1024 * 1024,
+        targetBytes: 900 * 1024
+      },
+      product: {
+        dimMode: "longest",
+        steps: [
+          { dim: 1200, q: 0.80 },
+          { dim: 960, q: 0.68 },
+          { dim: 760, q: 0.56 }
+        ],
+        preserveAlpha: false,
+        brandOnly: false,
+        maxRawBytes: 25 * 1024 * 1024,
+        targetBytes: 900 * 1024
       }
-      if (file.size > MAX_RAW_BYTES) {
-        throw new Error("حجم الصورة الخام يتجاوز الحد الأقصى (15 ميجابايت). يرجى اختيار صورة أصغر.");
+    };
+
+    async function compressImageUnified_(file, presetKey) {
+      const preset = IMAGE_UPLOAD_PRESETS[presetKey] || IMAGE_UPLOAD_PRESETS.product;
+      const heicHint = isHeicFile(file);
+
+      if (preset.brandOnly) {
+        if (!isAllowedBrandImageFile(file)) {
+          throw new Error("يُقبل فقط ملفات JPG أو PNG أو WebP (ممنوع SVG أو HTML أو الصيغ الأخرى).");
+        }
+      } else if (!isLikelyImageFile(file)) {
+        throw new Error("يرجى اختيار ملف صورة صالح فقط (JPG, PNG, WebP, HEIC).");
+      }
+
+      if (file.size > preset.maxRawBytes) {
+        const mbCap = Math.round(preset.maxRawBytes / (1024 * 1024));
+        throw new Error("حجم الصورة الخام يتجاوز الحد الأقصى (" + mbCap + " ميجابايت). يرجى اختيار صورة أصغر.");
       }
 
       let bitmap = null;
       let fallbackImg = null;
       let objectUrl = null;
+      let canvas = null;
       let sourceWidth = 0;
       let sourceHeight = 0;
 
@@ -4965,7 +5528,7 @@
         }
         if (!bitmap) {
           objectUrl = URL.createObjectURL(file);
-          fallbackImg = await loadImageElementFromObjectUrl(objectUrl, false);
+          fallbackImg = await loadImageElementFromObjectUrl(objectUrl, heicHint);
           sourceWidth = fallbackImg.naturalWidth || fallbackImg.width;
           sourceHeight = fallbackImg.naturalHeight || fallbackImg.height;
         }
@@ -4974,133 +5537,110 @@
           throw new Error("تعذر قراءة أبعاد الصورة.");
         }
 
-        const canvas = document.createElement("canvas");
+        canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
         if (!ctx) {
           throw new Error("المتصفح لا يدعم ضغط الصور عبر Canvas.");
         }
 
-        const drawToSize = function (targetW, targetH, whiteBg) {
-          canvas.width = targetW;
-          canvas.height = targetH;
-          if (whiteBg) {
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fillRect(0, 0, targetW, targetH);
-          } else {
-            ctx.clearRect(0, 0, targetW, targetH);
-          }
-          ctx.drawImage(drawable, 0, 0, targetW, targetH);
+        const calcDims = function (limit) {
+          const basis = preset.dimMode === "width" ? sourceWidth : Math.max(sourceWidth, sourceHeight);
+          const scale = basis > limit ? (limit / basis) : 1;
+          return {
+            w: Math.max(1, Math.round(sourceWidth * scale)),
+            h: Math.max(1, Math.round(sourceHeight * scale))
+          };
         };
 
-        if (isLogo) {
-          const TARGET_BYTES = 150 * 1024;
-          const makeDims = function (maxSide) {
-            const longest = Math.max(sourceWidth, sourceHeight);
-            const scale = longest > maxSide ? (maxSide / longest) : 1;
-            return {
-              w: Math.max(1, Math.round(sourceWidth * scale)),
-              h: Math.max(1, Math.round(sourceHeight * scale))
-            };
-          };
+        const drawFrame = function (w, h, whiteBg) {
+          canvas.width = w;
+          canvas.height = h;
+          if (whiteBg) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, w, h);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+          }
+          ctx.drawImage(drawable, 0, 0, w, h);
+        };
 
-          const first = makeDims(512);
-          drawToSize(first.w, first.h, false);
-          const hasAlpha = canvasHasTransparency(ctx, first.w, first.h);
+        let webpSupported = null;
+        let hasAlpha = false;
+        let bestBlob = null;
+        let bestWidth = 0;
+        let bestHeight = 0;
 
-          // Primary attempt: WebP (q=0.85) preserving alpha
-          let bestBlob = await canvasToBlobAsync(canvas, "image/webp", 0.85);
-          if (!bestBlob || bestBlob.type !== "image/webp") {
-            bestBlob = null;
+        for (let i = 0; i < preset.steps.length; i += 1) {
+          const step = preset.steps[i];
+          const dims = calcDims(step.dim);
+
+          if (i === 0 && preset.preserveAlpha) {
+            drawFrame(dims.w, dims.h, false);
+            hasAlpha = canvasHasTransparency(ctx, dims.w, dims.h);
           }
 
-          if (hasAlpha) {
-            // Preserve transparency with PNG fallback if WebP unsupported or larger
+          let attemptBlob = null;
+
+          // 1) Try WebP first (verify blob.type === "image/webp" against Safari silent PNG fallback)
+          if (webpSupported !== false) {
+            drawFrame(dims.w, dims.h, false);
+            const webpBlob = await canvasToBlobAsync(canvas, "image/webp", step.q);
+            if (webpBlob && webpBlob.type === "image/webp") {
+              webpSupported = true;
+              attemptBlob = webpBlob;
+            } else {
+              webpSupported = false;
+            }
+          }
+
+          // 2) Fallback: PNG if logo has alpha & WebP unsupported, otherwise JPEG with #FFFFFF background
+          if (hasAlpha && !attemptBlob) {
+            drawFrame(dims.w, dims.h, false);
             const pngBlob = await canvasToBlobAsync(canvas, "image/png");
-            if (pngBlob && (!bestBlob || (pngBlob.size < bestBlob.size && pngBlob.size <= TARGET_BYTES))) {
-              bestBlob = pngBlob;
-            }
-          } else if (!bestBlob) {
-            drawToSize(first.w, first.h, true);
-            bestBlob = await canvasToBlobAsync(canvas, "image/jpeg", 0.85);
-          }
-
-          // One extra fast reduction if still above 150 KB
-          if (bestBlob && bestBlob.size > TARGET_BYTES) {
-            const second = makeDims(384);
-            if (bestBlob.type === "image/webp") {
-              drawToSize(second.w, second.h, false);
-              const webpRetry = await canvasToBlobAsync(canvas, "image/webp", 0.68);
-              if (webpRetry && webpRetry.type === "image/webp" && webpRetry.size < bestBlob.size) {
-                bestBlob = webpRetry;
-              }
-            } else if (!hasAlpha) {
-              drawToSize(second.w, second.h, true);
-              const jpgRetry = await canvasToBlobAsync(canvas, "image/jpeg", 0.68);
-              if (jpgRetry && jpgRetry.size < bestBlob.size) {
-                bestBlob = jpgRetry;
-              }
-            } else {
-              drawToSize(second.w, second.h, false);
-              const pngRetry = await canvasToBlobAsync(canvas, "image/png");
-              if (pngRetry && pngRetry.size < bestBlob.size) {
-                bestBlob = pngRetry;
-              }
+            if (pngBlob) attemptBlob = pngBlob;
+          } else if (!hasAlpha) {
+            // Also compare JPEG when WebP unsupported or to guarantee smallest opaque payload
+            if (!attemptBlob) {
+              drawFrame(dims.w, dims.h, true);
+              const jpgBlob = await canvasToBlobAsync(canvas, "image/jpeg", step.q);
+              if (jpgBlob) attemptBlob = jpgBlob;
             }
           }
 
-          if (!bestBlob) {
-            throw new Error("فشل ضغط صورة الشعار إلى تنسيق مدعوم.");
-          }
-          const finalMime = bestBlob.type === "image/webp"
-            ? "image/webp"
-            : (bestBlob.type === "image/png" ? "image/png" : "image/jpeg");
-          const rawBase64 = await blobToRawBase64(bestBlob);
-          return { base64: rawBase64, mimeType: finalMime, sizeBytes: bestBlob.size };
-        } else {
-          // HeroBannerUrl: max width 1280px, WebP 0.80 (JPEG 0.80 fallback), target <= 220 KB
-          const TARGET_BYTES = 220 * 1024;
-          const makeHeroDims = function (maxW) {
-            const scale = sourceWidth > maxW ? (maxW / sourceWidth) : 1;
-            return {
-              w: Math.max(1, Math.round(sourceWidth * scale)),
-              h: Math.max(1, Math.round(sourceHeight * scale))
-            };
-          };
-
-          const first = makeHeroDims(1280);
-          drawToSize(first.w, first.h, false);
-          let bestBlob = await canvasToBlobAsync(canvas, "image/webp", 0.80);
-          let useWebp = Boolean(bestBlob && bestBlob.type === "image/webp");
-          if (!useWebp) {
-            drawToSize(first.w, first.h, true);
-            bestBlob = await canvasToBlobAsync(canvas, "image/jpeg", 0.80);
+          if (attemptBlob && (!bestBlob || attemptBlob.size < bestBlob.size)) {
+            bestBlob = attemptBlob;
+            bestWidth = dims.w;
+            bestHeight = dims.h;
           }
 
-          // One extra fast reduction if still above 220 KB
-          if (bestBlob && bestBlob.size > TARGET_BYTES) {
-            const second = makeHeroDims(1024);
-            if (useWebp) {
-              drawToSize(second.w, second.h, false);
-              const webpRetry = await canvasToBlobAsync(canvas, "image/webp", 0.68);
-              if (webpRetry && webpRetry.type === "image/webp" && webpRetry.size < bestBlob.size) {
-                bestBlob = webpRetry;
-              }
-            } else {
-              drawToSize(second.w, second.h, true);
-              const jpgRetry = await canvasToBlobAsync(canvas, "image/jpeg", 0.68);
-              if (jpgRetry && jpgRetry.size < bestBlob.size) {
-                bestBlob = jpgRetry;
-              }
-            }
+          if (bestBlob && bestBlob.size <= preset.targetBytes) {
+            break;
           }
-
-          if (!bestBlob) {
-            throw new Error("فشل ضغط صورة البانر إلى تنسيق مدعوم.");
-          }
-          const finalMime = bestBlob.type === "image/webp" ? "image/webp" : "image/jpeg";
-          const rawBase64 = await blobToRawBase64(bestBlob);
-          return { base64: rawBase64, mimeType: finalMime, sizeBytes: bestBlob.size };
         }
+
+        if (!bestBlob) {
+          throw new Error(
+            heicHint
+              ? "تعذر ضغط صورة HEIC/HEIF على هذا المتصفح. يرجى اختيار صورة بصيغة JPG أو PNG."
+              : "فشل ضغط الصورة إلى تنسيق مدعوم."
+          );
+        }
+
+        if (bestBlob.size > preset.targetBytes) {
+          throw new Error("حجم الصورة بعد الضغط (" + formatByteSize_(bestBlob.size) + ") لا يزال أكبر من الحد المسموح (~900 KB). يرجى اختيار صورة أبسط.");
+        }
+
+        const finalMime = bestBlob.type === "image/webp"
+          ? "image/webp"
+          : (bestBlob.type === "image/png" ? "image/png" : "image/jpeg");
+        const rawBase64 = await blobToRawBase64(bestBlob);
+        return {
+          base64: rawBase64,
+          mimeType: finalMime,
+          sizeBytes: bestBlob.size,
+          width: bestWidth,
+          height: bestHeight
+        };
       } finally {
         if (bitmap && typeof bitmap.close === "function") {
           try { bitmap.close(); } catch (_err) { /* ignore */ }
@@ -5108,7 +5648,17 @@
         if (objectUrl) {
           try { URL.revokeObjectURL(objectUrl); } catch (_err) { /* ignore */ }
         }
+        if (canvas) {
+          try {
+            canvas.width = 0;
+            canvas.height = 0;
+          } catch (_err) { /* ignore */ }
+        }
       }
+    }
+
+    async function compressBrandImageToPayload(file, kind) {
+      return compressImageUnified_(file, kind === "logo" ? "logo" : "hero");
     }
 
     async function handleBrandImageUpload(kind, ev) {
@@ -5120,6 +5670,14 @@
 
       if (state.isBrandUploading) {
         showToast("يوجد رفع صورة جارٍ في الإعدادات حالياً، يرجى الانتظار.", "info");
+        return;
+      }
+
+      if (!state.sessionToken || !String(state.sessionToken).trim()) {
+        const authMsg = "انتهت الجلسة، يرجى إعادة تسجيل الدخول.";
+        setBrandUploadStatus(kind, authMsg, "error");
+        showToast(authMsg, "error");
+        handleAuthFailureIfNeeded({ code: "AUTH_REQUIRED", message: authMsg });
         return;
       }
 
@@ -5168,10 +5726,16 @@
         tempPreviewUrl = null;
       }
 
+      const rawLabel = formatByteSize_(file.size);
       try {
-        const compressed = await compressBrandImageToPayload(file, kind);
-        const kb = Math.max(1, Math.round(compressed.sizeBytes / 1024));
-        setBrandUploadStatus(kind, "جاري الرفع السريع إلى Google Drive... (" + kb + " KB)", "loading");
+        const compressed = await compressImageUnified_(file, isLogo ? "logo" : "hero");
+        const compLabel = formatByteSize_(compressed.sizeBytes);
+        const beforeAfter = rawLabel + " ← " + compLabel;
+        setBrandUploadStatus(kind, "تم الضغط: " + beforeAfter + " — جاري الرفع إلى Google Drive...", "loading");
+
+        if (!state.sessionToken || !String(state.sessionToken).trim()) {
+          throw { code: "AUTH_REQUIRED", message: "انتهت الجلسة، يرجى إعادة تسجيل الدخول." };
+        }
 
         const res = await callApi("uploadImage", {
           imageBase64: compressed.base64,
@@ -5188,14 +5752,19 @@
           throw new Error("لم يُعد السيرفر رابط Google Drive صالحاً يبدأ بـ https://lh3.googleusercontent.com/d/.");
         }
 
-        if (!getSessionToken()) return;
+        if (!state.sessionToken || !String(state.sessionToken).trim()) return;
         urlInput.value = safeUploaded;
         revokeBrandPreviewObjectUrl(kind);
         updateSettingsImagePreview(inputId, wrapId, imgId);
-        setBrandUploadStatus(kind, "تم الرفع ✓ اضغط حفظ الإعدادات (" + kb + " KB)", "success");
-        showToast("تم رفع الصورة بنجاح (" + kb + " KB). اضغط «حفظ الإعدادات» لتطبيقها.", "success");
+        setBrandUploadStatus(kind, "تم الرفع ✓ (" + beforeAfter + ") — اضغط «حفظ الإعدادات»", "success");
+        showToast("تم رفع الصورة بنجاح (" + beforeAfter + "). اضغط «حفظ الإعدادات» لتطبيقها.", "success");
       } catch (err) {
-        if (!getSessionToken()) return;
+        if (!state.sessionToken || !String(state.sessionToken).trim()) {
+          const authMsg = "انتهت الجلسة، يرجى إعادة تسجيل الدخول.";
+          setBrandUploadStatus(kind, authMsg, "error");
+          handleAuthFailureIfNeeded({ code: "AUTH_REQUIRED", message: authMsg });
+          return;
+        }
         // Restore last valid saved URL preview on failure/timeout
         urlInput.value = previousUrl;
         revokeBrandPreviewObjectUrl(kind);
@@ -5209,6 +5778,10 @@
         revokeBrandPreviewObjectUrl(kind);
         state.isBrandUploading = false;
         setBrandUploadControlsDisabled(false);
+        const statusEl = $(kind === "logo" ? "logoUploadStatus" : "heroUploadStatus");
+        if (statusEl && statusEl.textContent && statusEl.textContent.indexOf("جاري") !== -1) {
+          setBrandUploadStatus(kind, "", "");
+        }
       }
     }
 
@@ -5483,138 +6056,7 @@
     }
 
     async function compressImageToDrivePayload(file) {
-      if (!isLikelyImageFile(file)) {
-        throw new Error("يرجى اختيار ملف صورة صالح فقط (JPG, PNG, WebP, HEIC).");
-      }
-
-      const heicHint = isHeicFile(file);
-      let bitmap = null;
-      let fallbackImg = null;
-      let objectUrl = null;
-      let sourceWidth = 0;
-      let sourceHeight = 0;
-
-      try {
-        if (typeof window.createImageBitmap === "function") {
-          try {
-            bitmap = await window.createImageBitmap(file, { imageOrientation: "from-image" });
-            sourceWidth = bitmap.width;
-            sourceHeight = bitmap.height;
-          } catch (_bitmapErr) {
-            bitmap = null;
-          }
-        }
-
-        if (!bitmap) {
-          objectUrl = URL.createObjectURL(file);
-          fallbackImg = await loadImageElementFromObjectUrl(objectUrl, heicHint);
-          sourceWidth = fallbackImg.naturalWidth || fallbackImg.width;
-          sourceHeight = fallbackImg.naturalHeight || fallbackImg.height;
-        }
-
-        const drawable = bitmap || fallbackImg;
-        if (!drawable || !Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth <= 0 || sourceHeight <= 0) {
-          throw new Error("تعذر قراءة أبعاد الصورة.");
-        }
-
-        const TARGET_MAX_BYTES = 40 * 1024;
-        const HARD_MAX_BYTES = 300 * 1024;
-        const maxSides = [600, 500, 420];
-        const qualities = [0.82, 0.75, 0.68, 0.61, 0.54, 0.47, 0.40, 0.35];
-
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          throw new Error("المتصفح لا يدعم ضغط الصور عبر Canvas.");
-        }
-
-        let webpSupported = null;
-        let bestBlob = null;
-        let bestWidth = 0;
-        let bestHeight = 0;
-
-        for (let s = 0; s < maxSides.length; s += 1) {
-          const maxSide = maxSides[s];
-          const longest = Math.max(sourceWidth, sourceHeight);
-          const scale = longest > maxSide ? (maxSide / longest) : 1;
-          const targetW = Math.max(1, Math.round(sourceWidth * scale));
-          const targetH = Math.max(1, Math.round(sourceHeight * scale));
-
-          canvas.width = targetW;
-          canvas.height = targetH;
-
-          // Try WebP first (verify blob.type === "image/webp" against iOS Safari silent PNG fallback)
-          if (webpSupported !== false) {
-            ctx.clearRect(0, 0, targetW, targetH);
-            ctx.drawImage(drawable, 0, 0, targetW, targetH);
-
-            for (let qIdx = 0; qIdx < qualities.length; qIdx += 1) {
-              const q = qualities[qIdx];
-              const blob = await canvasToBlobAsync(canvas, "image/webp", q);
-              if (!blob || blob.type !== "image/webp") {
-                webpSupported = false;
-                break;
-              }
-              webpSupported = true;
-              if (!bestBlob || blob.size < bestBlob.size) {
-                bestBlob = blob;
-                bestWidth = targetW;
-                bestHeight = targetH;
-              }
-              if (blob.size <= TARGET_MAX_BYTES) {
-                const rawBase64 = await blobToRawBase64(blob);
-                return { base64: rawBase64, mimeType: "image/webp", sizeBytes: blob.size, width: targetW, height: targetH };
-              }
-            }
-          }
-
-          // Fallback to JPEG with mandatory #FFFFFF background fill before drawImage
-          if (webpSupported === false) {
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fillRect(0, 0, targetW, targetH);
-            ctx.drawImage(drawable, 0, 0, targetW, targetH);
-
-            for (let qIdx = 0; qIdx < qualities.length; qIdx += 1) {
-              const q = qualities[qIdx];
-              const blob = await canvasToBlobAsync(canvas, "image/jpeg", q);
-              if (!blob) continue;
-              if (!bestBlob || blob.size < bestBlob.size) {
-                bestBlob = blob;
-                bestWidth = targetW;
-                bestHeight = targetH;
-              }
-              if (blob.size <= TARGET_MAX_BYTES) {
-                const rawBase64 = await blobToRawBase64(blob);
-                return { base64: rawBase64, mimeType: "image/jpeg", sizeBytes: blob.size, width: targetW, height: targetH };
-              }
-            }
-          }
-        }
-
-        if (!bestBlob) {
-          throw new Error(
-            heicHint
-              ? "تعذر ضغط صورة HEIC/HEIF على هذا المتصفح. يرجى اختيار صورة بصيغة JPG أو PNG."
-              : "فشل ضغط الصورة إلى تنسيق مدعوم."
-          );
-        }
-
-        if (bestBlob.size > HARD_MAX_BYTES) {
-          const kb = Math.round(bestBlob.size / 1024);
-          throw new Error("حجم الصورة بعد الضغط (" + kb + " KB) لا يزال أكبر من الحد الأقصى المسموح (300 KB). يرجى اختيار صورة أبسط أو أقل حجماً.");
-        }
-
-        const finalMime = bestBlob.type === "image/webp" ? "image/webp" : "image/jpeg";
-        const rawBase64 = await blobToRawBase64(bestBlob);
-        return { base64: rawBase64, mimeType: finalMime, sizeBytes: bestBlob.size, width: bestWidth, height: bestHeight };
-      } finally {
-        if (bitmap && typeof bitmap.close === "function") {
-          try { bitmap.close(); } catch (_err) { /* ignore */ }
-        }
-        if (objectUrl) {
-          try { URL.revokeObjectURL(objectUrl); } catch (_err) { /* ignore */ }
-        }
-      }
+      return compressImageUnified_(file, "product");
     }
 
     // Loyalty Edit Modal
@@ -6092,6 +6534,14 @@
         return;
       }
 
+      if (!state.sessionToken || !String(state.sessionToken).trim()) {
+        const authMsg = "انتهت الجلسة، يرجى إعادة تسجيل الدخول.";
+        setProductUploadStatus(authMsg, "error");
+        showToast(authMsg, "error");
+        handleAuthFailureIfNeeded({ code: "AUTH_REQUIRED", message: authMsg });
+        return;
+      }
+
       if (!isLikelyImageFile(file)) {
         setProductUploadStatus("يرجى اختيار ملف صورة صالح فقط.", "error");
         showToast("يرجى اختيار ملف صورة صالح فقط.", "error");
@@ -6122,12 +6572,18 @@
       if (galBtn) galBtn.disabled = true;
       if (closeBtn) closeBtn.disabled = true;
       if (cancelBtn) cancelBtn.disabled = true;
-      setProductUploadStatus("جاري الضغط الذكي والرفع إلى Google Drive...", "loading");
+      setProductUploadStatus("جاري تجهيز وضغط الصورة...", "loading");
 
+      const rawLabel = formatByteSize_(file.size);
       try {
-        const compressed = await compressImageToDrivePayload(file);
-        const kb = Math.max(1, Math.round(compressed.sizeBytes / 1024));
-        setProductUploadStatus("جاري رفع الصورة (" + kb + " KB) إلى Google Drive...", "loading");
+        const compressed = await compressImageUnified_(file, "product");
+        const compLabel = formatByteSize_(compressed.sizeBytes);
+        const beforeAfter = rawLabel + " ← " + compLabel;
+        setProductUploadStatus("تم الضغط: " + beforeAfter + " — جاري الرفع إلى Google Drive...", "loading");
+
+        if (!state.sessionToken || !String(state.sessionToken).trim()) {
+          throw { code: "AUTH_REQUIRED", message: "انتهت الجلسة، يرجى إعادة تسجيل الدخول." };
+        }
 
         const uploadPayload = {
           imageBase64: compressed.base64,
@@ -6162,9 +6618,9 @@
         if (isSameModalTarget) {
           urlInput.value = uploadedUrl;
           updateProductPreview(uploadedUrl);
-          setProductUploadStatus("تم الرفع بنجاح (" + kb + " KB)", "success");
+          setProductUploadStatus("تم الرفع بنجاح (" + beforeAfter + ")", "success");
         }
-        showToast("تم الرفع بنجاح (" + kb + " KB).", "success");
+        showToast("تم الرفع بنجاح (" + beforeAfter + ").", "success");
       } catch (err) {
         const isSameModalTarget =
           uploadToken === activeImageUploadToken &&
@@ -6190,6 +6646,10 @@
         if (galBtn) galBtn.disabled = false;
         if (closeBtn) closeBtn.disabled = false;
         if (cancelBtn) cancelBtn.disabled = false;
+        const stEl = $("productUploadStatus");
+        if (stEl && stEl.textContent && stEl.textContent.indexOf("جاري") !== -1) {
+          setProductUploadStatus("", "");
+        }
       }
     }
 
@@ -6670,6 +7130,18 @@
         }
         updateProductCardQuickState(target.closest(".product-card"), product);
       });
+      $("productsList").addEventListener("toggle", function (ev) {
+        const det = ev.target;
+        if (!det || det.tagName !== "DETAILS" || !det.classList.contains("product-accordion")) return;
+        const id = det.getAttribute("data-product-id");
+        if (!id) return;
+        if (det.open) {
+          state.expandedProductIds[id] = true;
+        } else {
+          delete state.expandedProductIds[id];
+        }
+      }, true);
+
       $("productsList").addEventListener("click", function (ev) {
         if (ev.target.closest(".btn-empty-add-product")) {
           openProductModal(null);
@@ -6851,12 +7323,31 @@
         }
       });
 
+      $("settingHideOutOfStock").addEventListener("change", updateSettingsAccordionBadges_);
+      $("settingsGoLoyaltyBtn").addEventListener("click", function () {
+        switchTab("loyalty");
+      });
+      $("scrollTopBtn").addEventListener("click", function () {
+        try {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (_err) {
+          window.scrollTo(0, 0);
+        }
+      });
+      window.addEventListener("scroll", updateScrollTopBtnVisibility_, { passive: true });
+
       // Global image error fallback (no broken image frames, no inline onerror handlers)
       document.addEventListener("error", function (ev) {
         const target = ev.target;
         if (!target || target.tagName !== "IMG") return;
 
-        if (target.closest(".product-media")) {
+        if (target.closest(".product-thumb")) {
+          const thumbWrap = target.closest(".product-thumb");
+          const fbSpan = document.createElement("span");
+          fbSpan.className = "product-thumb-fallback";
+          fbSpan.textContent = "A&M";
+          thumbWrap.replaceChildren(fbSpan);
+        } else if (target.closest(".product-media")) {
           const wrap = target.closest(".product-media");
           const fallbackDiv = document.createElement("div");
           fallbackDiv.className = "media-fallback";
@@ -6877,6 +7368,8 @@
           target.classList.add("hidden");
           const fb = $("heroPreviewFallback");
           if (fb) fb.classList.remove("hidden");
+        } else if (target.id === "logoAccordionThumb" || target.id === "heroAccordionThumb") {
+          target.classList.add("hidden");
         }
       }, true);
       // Warn before leaving page if inline quick price edits are unsaved
