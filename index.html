@@ -353,6 +353,62 @@
       line-height: 1.5;
     }
 
+    .login-secret-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .login-secret-wrap .login-secret-input {
+      padding-left: 52px;
+      padding-right: 14px;
+    }
+
+    .login-secret-toggle {
+      position: absolute;
+      left: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: color var(--transition), background-color var(--transition);
+    }
+
+    .login-secret-toggle:hover,
+    .login-secret-toggle:focus-visible {
+      color: var(--gold);
+      background-color: rgba(212, 175, 55, 0.1);
+      outline: none;
+    }
+
+    .login-secret-toggle svg {
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+    }
+
+    .login-smart-punct-warn {
+      color: var(--gold);
+      background-color: rgba(212, 175, 55, 0.08);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+
     .alert {
       padding: 12px 14px;
       border-radius: var(--radius-sm);
@@ -1426,6 +1482,135 @@
       object-fit: cover;
     }
 
+    /* Brand Image Upload Cards (Settings: LogoUrl & HeroBannerUrl) */
+    .brand-upload-card {
+      width: 100%;
+      min-width: 0;
+      background-color: #141414;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .brand-preview-logo {
+      width: 104px;
+      height: 104px;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      background-color: #F5F2EE;
+      border: 1px solid #E5E7EB;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      margin-top: 0;
+    }
+
+    .brand-preview-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-preview-logo .brand-preview-fallback {
+      color: #7C5B10;
+      font-weight: 800;
+      font-size: 14px;
+      text-align: center;
+      padding: 6px;
+      line-height: 1.3;
+    }
+
+    .brand-preview-hero {
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 2.2 / 1;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: 0;
+    }
+
+    .brand-preview-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-preview-hero .brand-preview-fallback {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .brand-upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .brand-upload-actions button {
+      flex: 1 1 112px;
+      min-width: 0;
+      min-height: 46px;
+      padding: 8px 10px;
+      font-size: 13px;
+      white-space: normal;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .brand-logo-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .brand-logo-meta {
+      flex: 1 1 180px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand-upload-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .brand-upload-status.is-loading {
+      color: var(--gold);
+    }
+
+    .brand-upload-status.is-success {
+      color: #86EFAC;
+    }
+
+    .brand-upload-status.is-error {
+      color: #FCA5A5;
+    }
+
     /* Loyalty Customer Card */
     .customer-card {
       display: flex;
@@ -1924,14 +2109,47 @@
 
       <form id="loginForm" novalidate>
         <div class="field">
-          <label for="loginPinInput">رمز الدخول (PIN)</label>
-          <input
-            id="loginPinInput"
-            type="password"
-            autocomplete="current-password"
-            placeholder="أدخل رمز الدخول السري"
-            required
-          />
+          <label for="loginPinInput">كلمة / رمز الدخول</label>
+          <div class="login-secret-wrap">
+            <input
+              id="loginPinInput"
+              class="login-secret-input"
+              type="password"
+              inputmode="text"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              autocomplete="current-password"
+              enterkeyhint="go"
+              dir="auto"
+              maxlength="128"
+              placeholder="أدخل كلمة أو رمز الدخول"
+              required
+            />
+            <button
+              id="toggleLoginPinBtn"
+              type="button"
+              class="login-secret-toggle"
+              aria-label="إظهار أو إخفاء كلمة المرور"
+              aria-pressed="false"
+              title="إظهار أو إخفاء كلمة المرور"
+            >
+              <svg id="loginEyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="loginEyeOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <span class="field-hint">يدعم الحروف العربية والإنجليزية والأرقام والرموز</span>
+          <span id="loginSmartPunctHint" class="field-hint login-smart-punct-warn hidden" role="status">
+            تنبيه: تم رصد علامة ترقيم ذكية من كيبورد الهاتف — تأكد من مطابقتها للرمز المحفوظ.
+          </span>
         </div>
         <button id="loginSubmitBtn" type="submit" class="btn-primary btn-block">
           دخول إلى لوحة التحكم
@@ -2330,19 +2548,46 @@
                 <label for="settingStoreLng">خط الطول (StoreLng)</label>
                 <input id="settingStoreLng" type="number" step="any" min="-180" max="180" inputmode="decimal" class="ltr-input" placeholder="31.7418" />
               </div>
-              <div class="field">
+              <div class="field" style="grid-column: 1 / -1;">
                 <label for="settingLogoUrl">رابط الشعار (LogoUrl)</label>
-                <input id="settingLogoUrl" type="url" class="ltr-input" placeholder="https://..." />
-                <div id="logoPreviewWrap" class="preview-box logo-preview hidden">
-                  <img id="logoPreviewImg" alt="معاينة شعار المتجر" referrerpolicy="no-referrer" />
+                <input id="settingLogoUrl" type="url" class="ltr-input" placeholder="https://lh3.googleusercontent.com/d/..." spellcheck="false" />
+                <div class="brand-upload-card">
+                  <div class="brand-logo-row">
+                    <div id="logoPreviewWrap" class="brand-preview-logo">
+                      <img id="logoPreviewImg" alt="معاينة شعار المتجر" referrerpolicy="no-referrer" class="hidden" />
+                      <div id="logoPreviewFallback" class="brand-preview-fallback" aria-hidden="true">A&amp;M<br />افتراضي</div>
+                    </div>
+                    <div class="brand-logo-meta">
+                      <span class="field-hint" style="margin: 0;">يفضّل شعار مربع 512×512 (PNG أو WebP) — يُضغط تلقائياً لسرعة الرفع</span>
+                      <div class="brand-upload-actions">
+                        <button id="logoGalleryBtn" type="button" class="btn-secondary btn-sm">رفع من الاستوديو</button>
+                        <button id="logoCameraBtn" type="button" class="btn-secondary btn-sm">التقاط بالكاميرا</button>
+                        <button id="logoRemoveBtn" type="button" class="btn-ghost btn-sm">إزالة / افتراضي</button>
+                      </div>
+                      <input id="logoGalleryInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                      <input id="logoCameraInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
+                      <div id="logoUploadStatus" class="brand-upload-status"></div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="field">
-                <label for="settingHeroBannerUrl">رابط صورة الغلاف (HeroBannerUrl)</label>
-                <input id="settingHeroBannerUrl" type="url" class="ltr-input" placeholder="" />
-                <span class="field-hint">اتركه فارغاً ما لم يُضف رابط صورة فعلي.</span>
-                <div id="heroPreviewWrap" class="preview-box hidden">
-                  <img id="heroPreviewImg" alt="معاينة صورة الغلاف" referrerpolicy="no-referrer" />
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="settingHeroBannerUrl">رابط صورة الغلاف / البانر الرئيسي (HeroBannerUrl)</label>
+                <input id="settingHeroBannerUrl" type="url" class="ltr-input" placeholder="https://lh3.googleusercontent.com/d/..." spellcheck="false" />
+                <div class="brand-upload-card">
+                  <div id="heroPreviewWrap" class="brand-preview-hero">
+                    <img id="heroPreviewImg" alt="معاينة صورة الغلاف" referrerpolicy="no-referrer" class="hidden" />
+                    <div id="heroPreviewFallback" class="brand-preview-fallback" aria-hidden="true">لا توجد صورة بانر حالياً (الواجهة الافتراضية)</div>
+                  </div>
+                  <span class="field-hint" style="margin: 0;">يفضّل صورة أفقية عريضة (مثل 1280×560) — تُضغط تلقائياً لسرعة الرفع</span>
+                  <div class="brand-upload-actions">
+                    <button id="heroGalleryBtn" type="button" class="btn-secondary btn-sm">رفع من الاستوديو</button>
+                    <button id="heroCameraBtn" type="button" class="btn-secondary btn-sm">التقاط بالكاميرا</button>
+                    <button id="heroRemoveBtn" type="button" class="btn-ghost btn-sm">إزالة / افتراضي</button>
+                  </div>
+                  <input id="heroGalleryInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                  <input id="heroCameraInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
+                  <div id="heroUploadStatus" class="brand-upload-status"></div>
                 </div>
               </div>
             </div>
@@ -2665,6 +2910,8 @@
       loyaltySearch: "",
       busy: false,
       isUploadingImage: false,
+      isBrandUploading: false,
+      isLoginSubmitting: false,
       loginLockedUntil: 0,
       loginLockTimer: null
     };
@@ -2673,6 +2920,7 @@
     let lastFocusedElement = null;
     let productPreviewObjectUrl = null;
     let activeImageUploadToken = 0;
+    const brandPreviewObjectUrls = { logo: null, hero: null };
 
     // Global runtime error banner helpers
     function showGlobalRuntimeError(message) {
@@ -3034,6 +3282,61 @@
       return String(str)
         .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
         .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+    }
+
+    function normalizeAdminSecret_(raw) {
+      if (raw === null || raw === undefined) return "";
+      let s = normalizeDigits(raw);
+      if (typeof s.normalize === "function") {
+        s = s.normalize("NFC");
+      }
+      return s.trim();
+    }
+
+    function hasAppleSmartPunctuation_(raw) {
+      if (raw === null || raw === undefined) return false;
+      return /[\u2018\u2019\u201C\u201D\u2013\u2014]/.test(String(raw));
+    }
+
+    function applyLoginSecretInputAttributes_(inputEl) {
+      if (!inputEl) return;
+      inputEl.setAttribute("inputmode", "text");
+      inputEl.setAttribute("autocapitalize", "none");
+      inputEl.setAttribute("autocorrect", "off");
+      inputEl.setAttribute("spellcheck", "false");
+      inputEl.setAttribute("autocomplete", "current-password");
+      inputEl.setAttribute("enterkeyhint", "go");
+      inputEl.setAttribute("dir", "auto");
+      inputEl.setAttribute("maxlength", "128");
+    }
+
+    function updateLoginSmartPunctWarning_(rawVal) {
+      const warnEl = $("loginSmartPunctHint");
+      if (!warnEl) return;
+      if (hasAppleSmartPunctuation_(rawVal)) {
+        warnEl.classList.remove("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+      }
+    }
+
+    function setLoginPinVisibility_(showText) {
+      const inputEl = $("loginPinInput");
+      const toggleBtn = $("toggleLoginPinBtn");
+      const eyeIcon = $("loginEyeIcon");
+      const eyeOffIcon = $("loginEyeOffIcon");
+      if (!inputEl) return;
+      const visible = Boolean(showText);
+      inputEl.type = visible ? "text" : "password";
+      applyLoginSecretInputAttributes_(inputEl);
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-pressed", visible ? "true" : "false");
+        toggleBtn.setAttribute("aria-label", visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+      }
+      if (eyeIcon && eyeOffIcon) {
+        eyeIcon.classList.toggle("hidden", visible);
+        eyeOffIcon.classList.toggle("hidden", !visible);
+      }
     }
 
     function normalizePhone(phone) {
@@ -3619,7 +3922,11 @@
       if (!err || (!err.locked && !err.authRejected && err.code !== "AUTH_REQUIRED")) return false;
       clearSessionStorageAuth();
       state.isUploadingImage = false;
+      state.isBrandUploading = false;
       activeImageUploadToken += 1;
+      revokeBrandPreviewObjectUrl("logo");
+      revokeBrandPreviewObjectUrl("hero");
+      setBrandUploadControlsDisabled(false);
       state.products = [];
       state.orders = [];
       state.loyalty = [];
@@ -3748,7 +4055,10 @@
         errBox.textContent = "";
         errBox.classList.add("hidden");
       }
+      state.isLoginSubmitting = false;
+      setLoginPinVisibility_(false);
       $("loginPinInput").value = "";
+      updateLoginSmartPunctWarning_("");
       $("loginPinInput").focus();
     }
 
@@ -3771,7 +4081,13 @@
       }
       clearSessionStorageAuth();
       state.isUploadingImage = false;
+      state.isBrandUploading = false;
       activeImageUploadToken += 1;
+      revokeBrandPreviewObjectUrl("logo");
+      revokeBrandPreviewObjectUrl("hero");
+      setBrandUploadControlsDisabled(false);
+      setBrandUploadStatus("logo", "", "");
+      setBrandUploadStatus("hero", "", "");
       state.products = [];
       state.orders = [];
       state.loyalty = [];
@@ -4540,16 +4856,380 @@
     }
 
     function updateSettingsImagePreview(inputId, wrapId, imgId) {
-      const safe = sanitizeUrl($(inputId).value);
+      const safe = safeUrl($(inputId).value, { httpsOnly: true });
       const wrap = $(wrapId);
       const img = $(imgId);
+      const fallbackId = imgId === "logoPreviewImg" ? "logoPreviewFallback" : (imgId === "heroPreviewImg" ? "heroPreviewFallback" : "");
+      const fb = fallbackId ? $(fallbackId) : null;
+      if (!img || !wrap) return;
       if (safe) {
         img.src = safe;
+        img.classList.remove("hidden");
         wrap.classList.remove("hidden");
+        if (fb) fb.classList.add("hidden");
       } else {
         img.removeAttribute("src");
-        wrap.classList.add("hidden");
+        img.classList.add("hidden");
+        if (fb) {
+          fb.classList.remove("hidden");
+          wrap.classList.remove("hidden");
+        } else {
+          wrap.classList.add("hidden");
+        }
       }
+    }
+
+    function revokeBrandPreviewObjectUrl(kind) {
+      if (brandPreviewObjectUrls[kind]) {
+        try {
+          URL.revokeObjectURL(brandPreviewObjectUrls[kind]);
+        } catch (_err) { /* ignore */ }
+        brandPreviewObjectUrls[kind] = null;
+      }
+    }
+
+    function setBrandUploadStatus(kind, text, tone) {
+      const el = $(kind === "logo" ? "logoUploadStatus" : "heroUploadStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "brand-upload-status" + (tone ? " is-" + tone : "");
+    }
+
+    function setBrandUploadControlsDisabled(disabled) {
+      const ids = [
+        "logoGalleryBtn", "logoCameraBtn", "logoRemoveBtn",
+        "heroGalleryBtn", "heroCameraBtn", "heroRemoveBtn",
+        "saveSettingsBtn"
+      ];
+      ids.forEach(function (id) {
+        const el = $(id);
+        if (el) el.disabled = Boolean(disabled);
+      });
+    }
+
+    function isAllowedBrandImageFile(file) {
+      if (!file) return false;
+      const allowedMimes = ["image/jpeg", "image/png", "image/webp"];
+      const t = String(file.type || "").toLowerCase().trim();
+      if (t) {
+        return allowedMimes.indexOf(t) !== -1;
+      }
+      return /\.(jpe?g|png|webp)$/i.test(String(file.name || ""));
+    }
+
+    function canvasHasTransparency(ctx, w, h) {
+      try {
+        const sampleW = Math.min(w, 64);
+        const sampleH = Math.min(h, 64);
+        const tmp = document.createElement("canvas");
+        tmp.width = sampleW;
+        tmp.height = sampleH;
+        const tctx = tmp.getContext("2d");
+        if (!tctx) return false;
+        tctx.drawImage(ctx.canvas, 0, 0, sampleW, sampleH);
+        const data = tctx.getImageData(0, 0, sampleW, sampleH).data;
+        for (let i = 3; i < data.length; i += 4) {
+          if (data[i] < 250) return true;
+        }
+      } catch (_err) {
+        return false;
+      }
+      return false;
+    }
+
+    async function compressBrandImageToPayload(file, kind) {
+      const isLogo = kind === "logo";
+      const MAX_RAW_BYTES = 15 * 1024 * 1024;
+      if (!isAllowedBrandImageFile(file)) {
+        throw new Error("يُقبل فقط ملفات JPG أو PNG أو WebP (ممنوع SVG أو HTML أو الصيغ الأخرى).");
+      }
+      if (file.size > MAX_RAW_BYTES) {
+        throw new Error("حجم الصورة الخام يتجاوز الحد الأقصى (15 ميجابايت). يرجى اختيار صورة أصغر.");
+      }
+
+      let bitmap = null;
+      let fallbackImg = null;
+      let objectUrl = null;
+      let sourceWidth = 0;
+      let sourceHeight = 0;
+
+      try {
+        if (typeof window.createImageBitmap === "function") {
+          try {
+            bitmap = await window.createImageBitmap(file, { imageOrientation: "from-image" });
+            sourceWidth = bitmap.width;
+            sourceHeight = bitmap.height;
+          } catch (_bitmapErr) {
+            bitmap = null;
+          }
+        }
+        if (!bitmap) {
+          objectUrl = URL.createObjectURL(file);
+          fallbackImg = await loadImageElementFromObjectUrl(objectUrl, false);
+          sourceWidth = fallbackImg.naturalWidth || fallbackImg.width;
+          sourceHeight = fallbackImg.naturalHeight || fallbackImg.height;
+        }
+        const drawable = bitmap || fallbackImg;
+        if (!drawable || !Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth <= 0 || sourceHeight <= 0) {
+          throw new Error("تعذر قراءة أبعاد الصورة.");
+        }
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          throw new Error("المتصفح لا يدعم ضغط الصور عبر Canvas.");
+        }
+
+        const drawToSize = function (targetW, targetH, whiteBg) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          if (whiteBg) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, targetW, targetH);
+          } else {
+            ctx.clearRect(0, 0, targetW, targetH);
+          }
+          ctx.drawImage(drawable, 0, 0, targetW, targetH);
+        };
+
+        if (isLogo) {
+          const TARGET_BYTES = 150 * 1024;
+          const makeDims = function (maxSide) {
+            const longest = Math.max(sourceWidth, sourceHeight);
+            const scale = longest > maxSide ? (maxSide / longest) : 1;
+            return {
+              w: Math.max(1, Math.round(sourceWidth * scale)),
+              h: Math.max(1, Math.round(sourceHeight * scale))
+            };
+          };
+
+          const first = makeDims(512);
+          drawToSize(first.w, first.h, false);
+          const hasAlpha = canvasHasTransparency(ctx, first.w, first.h);
+
+          // Primary attempt: WebP (q=0.85) preserving alpha
+          let bestBlob = await canvasToBlobAsync(canvas, "image/webp", 0.85);
+          if (!bestBlob || bestBlob.type !== "image/webp") {
+            bestBlob = null;
+          }
+
+          if (hasAlpha) {
+            // Preserve transparency with PNG fallback if WebP unsupported or larger
+            const pngBlob = await canvasToBlobAsync(canvas, "image/png");
+            if (pngBlob && (!bestBlob || (pngBlob.size < bestBlob.size && pngBlob.size <= TARGET_BYTES))) {
+              bestBlob = pngBlob;
+            }
+          } else if (!bestBlob) {
+            drawToSize(first.w, first.h, true);
+            bestBlob = await canvasToBlobAsync(canvas, "image/jpeg", 0.85);
+          }
+
+          // One extra fast reduction if still above 150 KB
+          if (bestBlob && bestBlob.size > TARGET_BYTES) {
+            const second = makeDims(384);
+            if (bestBlob.type === "image/webp") {
+              drawToSize(second.w, second.h, false);
+              const webpRetry = await canvasToBlobAsync(canvas, "image/webp", 0.68);
+              if (webpRetry && webpRetry.type === "image/webp" && webpRetry.size < bestBlob.size) {
+                bestBlob = webpRetry;
+              }
+            } else if (!hasAlpha) {
+              drawToSize(second.w, second.h, true);
+              const jpgRetry = await canvasToBlobAsync(canvas, "image/jpeg", 0.68);
+              if (jpgRetry && jpgRetry.size < bestBlob.size) {
+                bestBlob = jpgRetry;
+              }
+            } else {
+              drawToSize(second.w, second.h, false);
+              const pngRetry = await canvasToBlobAsync(canvas, "image/png");
+              if (pngRetry && pngRetry.size < bestBlob.size) {
+                bestBlob = pngRetry;
+              }
+            }
+          }
+
+          if (!bestBlob) {
+            throw new Error("فشل ضغط صورة الشعار إلى تنسيق مدعوم.");
+          }
+          const finalMime = bestBlob.type === "image/webp"
+            ? "image/webp"
+            : (bestBlob.type === "image/png" ? "image/png" : "image/jpeg");
+          const rawBase64 = await blobToRawBase64(bestBlob);
+          return { base64: rawBase64, mimeType: finalMime, sizeBytes: bestBlob.size };
+        } else {
+          // HeroBannerUrl: max width 1280px, WebP 0.80 (JPEG 0.80 fallback), target <= 220 KB
+          const TARGET_BYTES = 220 * 1024;
+          const makeHeroDims = function (maxW) {
+            const scale = sourceWidth > maxW ? (maxW / sourceWidth) : 1;
+            return {
+              w: Math.max(1, Math.round(sourceWidth * scale)),
+              h: Math.max(1, Math.round(sourceHeight * scale))
+            };
+          };
+
+          const first = makeHeroDims(1280);
+          drawToSize(first.w, first.h, false);
+          let bestBlob = await canvasToBlobAsync(canvas, "image/webp", 0.80);
+          let useWebp = Boolean(bestBlob && bestBlob.type === "image/webp");
+          if (!useWebp) {
+            drawToSize(first.w, first.h, true);
+            bestBlob = await canvasToBlobAsync(canvas, "image/jpeg", 0.80);
+          }
+
+          // One extra fast reduction if still above 220 KB
+          if (bestBlob && bestBlob.size > TARGET_BYTES) {
+            const second = makeHeroDims(1024);
+            if (useWebp) {
+              drawToSize(second.w, second.h, false);
+              const webpRetry = await canvasToBlobAsync(canvas, "image/webp", 0.68);
+              if (webpRetry && webpRetry.type === "image/webp" && webpRetry.size < bestBlob.size) {
+                bestBlob = webpRetry;
+              }
+            } else {
+              drawToSize(second.w, second.h, true);
+              const jpgRetry = await canvasToBlobAsync(canvas, "image/jpeg", 0.68);
+              if (jpgRetry && jpgRetry.size < bestBlob.size) {
+                bestBlob = jpgRetry;
+              }
+            }
+          }
+
+          if (!bestBlob) {
+            throw new Error("فشل ضغط صورة البانر إلى تنسيق مدعوم.");
+          }
+          const finalMime = bestBlob.type === "image/webp" ? "image/webp" : "image/jpeg";
+          const rawBase64 = await blobToRawBase64(bestBlob);
+          return { base64: rawBase64, mimeType: finalMime, sizeBytes: bestBlob.size };
+        }
+      } finally {
+        if (bitmap && typeof bitmap.close === "function") {
+          try { bitmap.close(); } catch (_err) { /* ignore */ }
+        }
+        if (objectUrl) {
+          try { URL.revokeObjectURL(objectUrl); } catch (_err) { /* ignore */ }
+        }
+      }
+    }
+
+    async function handleBrandImageUpload(kind, ev) {
+      const inputEl = ev && ev.target;
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      // Reset input.value immediately so re-selecting the same image fires change event
+      if (inputEl) inputEl.value = "";
+      if (!file) return;
+
+      if (state.isBrandUploading) {
+        showToast("يوجد رفع صورة جارٍ في الإعدادات حالياً، يرجى الانتظار.", "info");
+        return;
+      }
+
+      if (!isAllowedBrandImageFile(file)) {
+        const msg = "يُقبل فقط ملفات JPG أو PNG أو WebP (ممنوع SVG أو HTML).";
+        setBrandUploadStatus(kind, msg, "error");
+        showToast(msg, "error");
+        return;
+      }
+
+      if (file.size > 15 * 1024 * 1024) {
+        const msg = "حجم الصورة الخام يتجاوز 15 ميجابايت. يرجى اختيار صورة أصغر.";
+        setBrandUploadStatus(kind, msg, "error");
+        showToast(msg, "error");
+        return;
+      }
+
+      const isLogo = kind === "logo";
+      const inputId = isLogo ? "settingLogoUrl" : "settingHeroBannerUrl";
+      const wrapId = isLogo ? "logoPreviewWrap" : "heroPreviewWrap";
+      const imgId = isLogo ? "logoPreviewImg" : "heroPreviewImg";
+      const fbId = isLogo ? "logoPreviewFallback" : "heroPreviewFallback";
+      const fixedId = isLogo ? "STORE-LOGO" : "STORE-HERO";
+
+      const urlInput = $(inputId);
+      const previousUrl = urlInput.value.trim();
+      const previewImg = $(imgId);
+      const previewFb = $(fbId);
+
+      state.isBrandUploading = true;
+      setBrandUploadControlsDisabled(true);
+      setBrandUploadStatus(kind, "جاري تجهيز وضغط الصورة...", "loading");
+
+      // Show instant safe local preview ONLY inside <img>, never inside the URL input
+      revokeBrandPreviewObjectUrl(kind);
+      let tempPreviewUrl = null;
+      try {
+        tempPreviewUrl = URL.createObjectURL(file);
+        brandPreviewObjectUrls[kind] = tempPreviewUrl;
+        if (previewImg) {
+          previewImg.src = tempPreviewUrl;
+          previewImg.classList.remove("hidden");
+        }
+        if (previewFb) previewFb.classList.add("hidden");
+      } catch (_prevErr) {
+        tempPreviewUrl = null;
+      }
+
+      try {
+        const compressed = await compressBrandImageToPayload(file, kind);
+        const kb = Math.max(1, Math.round(compressed.sizeBytes / 1024));
+        setBrandUploadStatus(kind, "جاري الرفع السريع إلى Google Drive... (" + kb + " KB)", "loading");
+
+        const res = await callApi("uploadImage", {
+          imageBase64: compressed.base64,
+          mimeType: compressed.mimeType,
+          productId: fixedId
+        }, { allowRetry: false });
+
+        const rawUploaded = typeof res.imageUrl === "string" ? res.imageUrl.trim() : "";
+        const isDriveDirect = rawUploaded.startsWith("https://lh3.googleusercontent.com/d/");
+        const hasBadScheme = /^(blob|data|javascript):/i.test(rawUploaded);
+        const safeUploaded = (!hasBadScheme && isDriveDirect) ? safeUrl(rawUploaded, { httpsOnly: true }) : "";
+
+        if (!safeUploaded) {
+          throw new Error("لم يُعد السيرفر رابط Google Drive صالحاً يبدأ بـ https://lh3.googleusercontent.com/d/.");
+        }
+
+        if (!getSessionToken()) return;
+        urlInput.value = safeUploaded;
+        revokeBrandPreviewObjectUrl(kind);
+        updateSettingsImagePreview(inputId, wrapId, imgId);
+        setBrandUploadStatus(kind, "تم الرفع ✓ اضغط حفظ الإعدادات (" + kb + " KB)", "success");
+        showToast("تم رفع الصورة بنجاح (" + kb + " KB). اضغط «حفظ الإعدادات» لتطبيقها.", "success");
+      } catch (err) {
+        if (!getSessionToken()) return;
+        // Restore last valid saved URL preview on failure/timeout
+        urlInput.value = previousUrl;
+        revokeBrandPreviewObjectUrl(kind);
+        updateSettingsImagePreview(inputId, wrapId, imgId);
+        if (handleAuthFailureIfNeeded(err)) return;
+        const msg = (err && err.message) ? err.message : "تعذر رفع الصورة.";
+        setBrandUploadStatus(kind, "فشل الرفع: " + msg, "error");
+        console.error("Brand image upload failed (" + kind + "):", msg);
+        showToast(msg, "error");
+      } finally {
+        revokeBrandPreviewObjectUrl(kind);
+        state.isBrandUploading = false;
+        setBrandUploadControlsDisabled(false);
+      }
+    }
+
+    async function handleBrandImageRemove(kind) {
+      if (state.isBrandUploading) return;
+      const isLogo = kind === "logo";
+      const label = isLogo ? "شعار المتجر" : "صورة الواجهة / البانر الرئيسي";
+      const confirmed = await askConfirm({
+        title: "إزالة " + label,
+        message: "هل تريد إزالة رابط " + label + " والعودة إلى المظهر الافتراضي؟ (تذكّر الضغط على «حفظ الإعدادات» للتأكيد على المتجر).",
+        confirmText: "إزالة / افتراضي",
+        danger: false
+      });
+      if (!confirmed) return;
+      const inputId = isLogo ? "settingLogoUrl" : "settingHeroBannerUrl";
+      const wrapId = isLogo ? "logoPreviewWrap" : "heroPreviewWrap";
+      const imgId = isLogo ? "logoPreviewImg" : "heroPreviewImg";
+      $(inputId).value = "";
+      revokeBrandPreviewObjectUrl(kind);
+      updateSettingsImagePreview(inputId, wrapId, imgId);
+      setBrandUploadStatus(kind, "تم المسح — اضغط «حفظ الإعدادات» لتفعيل المظهر الافتراضي.", "");
     }
 
     function updateStoreMapPreviewLink() {
@@ -4965,13 +5645,15 @@
     // Action Handlers
     async function handleLoginSubmit(ev) {
       ev.preventDefault();
-      if (state.loginLockedUntil > Date.now()) {
+      if (state.isLoginSubmitting || state.loginLockedUntil > Date.now()) {
         return;
       }
       const pinInput = $("loginPinInput");
       const btn = $("loginSubmitBtn");
       const errBox = $("loginError");
-      const pin = pinInput.value.trim();
+      const rawPin = pinInput.value;
+      updateLoginSmartPunctWarning_(rawPin);
+      const pin = normalizeAdminSecret_(rawPin);
 
       errBox.classList.add("hidden");
       errBox.textContent = "";
@@ -4984,12 +5666,13 @@
       }
 
       if (!pin) {
-        errBox.textContent = "يرجى إدخال رمز الدخول.";
+        errBox.textContent = "يرجى إدخال كلمة / رمز الدخول.";
         errBox.classList.remove("hidden");
         pinInput.focus();
         return;
       }
 
+      state.isLoginSubmitting = true;
       btn.disabled = true;
       btn.textContent = "جاري التحقق...";
       let isLockedResponse = false;
@@ -5011,7 +5694,9 @@
           console.error("Failed saving sessionToken:", storageErr);
         }
 
+        setLoginPinVisibility_(false);
         pinInput.value = "";
+        updateLoginSmartPunctWarning_("");
         showDashboardScreen();
         applyAdminData(data);
         showToast("تم تسجيل الدخول بنجاح.", "success");
@@ -5026,6 +5711,7 @@
         }
         console.error("Login failed:", err.message);
       } finally {
+        state.isLoginSubmitting = false;
         if (!isLockedResponse && state.loginLockedUntil <= Date.now()) {
           btn.disabled = false;
           btn.textContent = "دخول إلى لوحة التحكم";
@@ -5663,6 +6349,10 @@
 
     async function handleSaveSettings(ev) {
       ev.preventDefault();
+      if (state.isBrandUploading) {
+        showToast("انتظر حتى يكتمل رفع الصورة أولاً قبل حفظ الإعدادات.", "info");
+        return;
+      }
 
       const fbUrl = $("settingFacebookUrl").value.trim();
       const storeMapUrl = $("settingStoreMapUrl").value.trim();
@@ -5688,13 +6378,13 @@
           return;
         }
       }
-      if (logoUrl && !sanitizeUrl(logoUrl)) {
-        showToast("رابط الشعار غير صالح. يُقبل فقط http:// أو https:// أو ./.", "error");
+      if (logoUrl && (/^(blob|data|javascript|http):/i.test(logoUrl) || !safeUrl(logoUrl, { httpsOnly: true }))) {
+        showToast("رابط الشعار غير صالح. يُقبل فقط رابط https:// صالح أو قيمة فارغة (ممنوع blob: و data: و javascript: و http:).", "error");
         $("settingLogoUrl").focus();
         return;
       }
-      if (heroUrl && !sanitizeUrl(heroUrl)) {
-        showToast("رابط صورة الغلاف غير صالح. يُقبل فقط http:// أو https:// أو ./.", "error");
+      if (heroUrl && (/^(blob|data|javascript|http):/i.test(heroUrl) || !safeUrl(heroUrl, { httpsOnly: true }))) {
+        showToast("رابط صورة الغلاف غير صالح. يُقبل فقط رابط https:// صالح أو قيمة فارغة (ممنوع blob: و data: و javascript: و http:).", "error");
         $("settingHeroBannerUrl").focus();
         return;
       }
@@ -5810,6 +6500,13 @@
     function bindEvents() {
       // Login & Server URL
       $("loginForm").addEventListener("submit", handleLoginSubmit);
+      $("toggleLoginPinBtn").addEventListener("click", function () {
+        const inputEl = $("loginPinInput");
+        setLoginPinVisibility_(inputEl && inputEl.type === "password");
+      });
+      $("loginPinInput").addEventListener("input", function (ev) {
+        updateLoginSmartPunctWarning_(ev && ev.target ? ev.target.value : "");
+      });
 
       $("saveScriptUrlBtn").addEventListener("click", function () {
         const candidate = normalizeScriptUrl($("scriptUrlInput").value);
@@ -6078,6 +6775,36 @@
       $("settingHeroBannerUrl").addEventListener("input", function () {
         updateSettingsImagePreview("settingHeroBannerUrl", "heroPreviewWrap", "heroPreviewImg");
       });
+      $("logoGalleryBtn").addEventListener("click", function () {
+        if (!state.isBrandUploading) $("logoGalleryInput").click();
+      });
+      $("logoCameraBtn").addEventListener("click", function () {
+        if (!state.isBrandUploading) $("logoCameraInput").click();
+      });
+      $("logoRemoveBtn").addEventListener("click", function () {
+        handleBrandImageRemove("logo");
+      });
+      $("logoGalleryInput").addEventListener("change", function (ev) {
+        handleBrandImageUpload("logo", ev);
+      });
+      $("logoCameraInput").addEventListener("change", function (ev) {
+        handleBrandImageUpload("logo", ev);
+      });
+      $("heroGalleryBtn").addEventListener("click", function () {
+        if (!state.isBrandUploading) $("heroGalleryInput").click();
+      });
+      $("heroCameraBtn").addEventListener("click", function () {
+        if (!state.isBrandUploading) $("heroCameraInput").click();
+      });
+      $("heroRemoveBtn").addEventListener("click", function () {
+        handleBrandImageRemove("hero");
+      });
+      $("heroGalleryInput").addEventListener("change", function (ev) {
+        handleBrandImageUpload("hero", ev);
+      });
+      $("heroCameraInput").addEventListener("change", function (ev) {
+        handleBrandImageUpload("hero", ev);
+      });
       $("clearGeminiKeyBtn").addEventListener("click", function () {
         handleClearSecretKey("gemini", this);
       });
@@ -6142,11 +6869,19 @@
           wrap.replaceChildren(fallbackDiv);
         } else if (target.closest(".preview-box")) {
           target.closest(".preview-box").classList.add("hidden");
+        } else if (target.id === "logoPreviewImg") {
+          target.classList.add("hidden");
+          const fb = $("logoPreviewFallback");
+          if (fb) fb.classList.remove("hidden");
+        } else if (target.id === "heroPreviewImg") {
+          target.classList.add("hidden");
+          const fb = $("heroPreviewFallback");
+          if (fb) fb.classList.remove("hidden");
         }
       }, true);
       // Warn before leaving page if inline quick price edits are unsaved
       window.addEventListener("beforeunload", function (ev) {
-        if (state.isUploadingImage || getDirtyQuickProductIds().length > 0) {
+        if (state.isUploadingImage || state.isBrandUploading || getDirtyQuickProductIds().length > 0) {
           ev.preventDefault();
           ev.returnValue = "";
         }
